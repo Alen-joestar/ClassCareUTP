@@ -632,10 +632,176 @@
   }
 
   &__footer {
-    padding-top: 0.35rem;
+    padding-top: 0.45rem;
     border-top: 1px solid var(--card-border);
     display: flex;
     justify-content: flex-end;
+
+    &--split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+  }
+}
+
+.popover-reset-btn {
+  width: 100%;
+  background-color: var(--input-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border);
+  border-radius: 0 10px 4px 10px;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  transition: all 0.15s ease;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    border-color: #38BDF8;
+    color: var(--text-main);
+  }
+}
+
+// Cinta de Alcance del Tablero (Incidencias Activas vs. Archivo de Resueltos)
+.board-scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.95rem;
+  margin-top: -0.75rem;
+  margin-bottom: 1.25rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-left: 3px solid #38BDF8;
+  border-radius: 0 12px 4px 12px;
+  font-size: 0.78rem;
+}
+
+.scope-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-secondary);
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #0284C7;
+  }
+
+  strong {
+    color: var(--text-main);
+  }
+}
+
+.scope-switch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  background-color: var(--impact-bg);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #0284C7;
+  }
+
+  &:hover {
+    border-color: #38BDF8;
+    color: #0284C7;
+  }
+}
+
+// Paginación Homologada del Tablero de Reportes
+.pagination {
+  margin-top: 1.75rem;
+  padding: 0.9rem 1.25rem;
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 0 16px 6px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &__summary {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  &__button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: #38BDF8;
+    }
+
+    &--active {
+      background-color: var(--plaque-bg);
+      color: var(--plaque-text);
+      border-color: var(--plaque-bg);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 }
 
