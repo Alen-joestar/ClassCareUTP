@@ -13,6 +13,7 @@ public class CrearReporteDTO {
     private String descripcion;
     private Prioridad prioridad;
     private String reportadoPor;
+    private String evidenciaImagen;
 
     public CrearReporteDTO() {
     }
@@ -70,5 +71,13 @@ public class CrearReporteDTO {
 
     public void setReportadoPor(String reportadoPor) {
         this.reportadoPor = reportadoPor;
+    }
+
+    public String getEvidenciaImagen() {
+        return evidenciaImagen;
+    }
+
+    public void setEvidenciaImagen(String evidenciaImagen) {
+        this.evidenciaImagen = evidenciaImagen;
     }
 }

@@ -92,6 +92,9 @@ public class ReporteServiceImpl implements ReporteService {
                 ? dto.getReportadoPor().trim()
                 : "Comunidad Académica UTP";
         nuevoReporte.setReportadoPor(autor);
+        if (dto.getEvidenciaImagen() != null && !dto.getEvidenciaImagen().isBlank()) {
+            nuevoReporte.setEvidenciaImagen(dto.getEvidenciaImagen().trim());
+        }
 
         Reporte guardado = reporteRepository.save(nuevoReporte);
         return ReporteResponseDTO.fromDomain(guardado);
@@ -184,6 +187,11 @@ public class ReporteServiceImpl implements ReporteService {
         }
         if (dto.getEstado() != null) {
             reporteExistente.setEstado(dto.getEstado());
+        }
+        if (dto.getEvidenciaImagen() != null) {
+            reporteExistente.setEvidenciaImagen(
+                    dto.getEvidenciaImagen().isBlank() ? null : dto.getEvidenciaImagen().trim()
+            );
         }
 
         // Sincronización cruzada del estado del Aula según la etapa de atención y prioridad

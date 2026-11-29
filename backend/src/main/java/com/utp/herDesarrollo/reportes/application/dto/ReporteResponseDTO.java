@@ -22,6 +22,7 @@ public class ReporteResponseDTO {
     private EstadoReporte estado;
     private LocalDateTime fechaRegistro;
     private String reportadoPor;
+    private String evidenciaImagen;
 
     public ReporteResponseDTO() {
     }
@@ -59,6 +60,7 @@ public class ReporteResponseDTO {
                         ? reporte.getReportadoPor()
                         : "Comunidad Académica UTP"
         );
+        dto.setEvidenciaImagen(reporte.getEvidenciaImagen());
         return dto;
     }
 
@@ -140,5 +142,13 @@ public class ReporteResponseDTO {
 
     public void setReportadoPor(String reportadoPor) {
         this.reportadoPor = reportadoPor;
+    }
+
+    public String getEvidenciaImagen() {
+        return evidenciaImagen;
+    }
+
+    public void setEvidenciaImagen(String evidenciaImagen) {
+        this.evidenciaImagen = evidenciaImagen;
     }
 }

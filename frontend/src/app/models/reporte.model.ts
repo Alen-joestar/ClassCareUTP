@@ -21,6 +21,7 @@ export interface Reporte {
   descripcion: string;
   fechaRegistro: string;
   reportadoPor?: string;
+  evidenciaImagen?: string | null;
 }
 
 export interface CrearReportePayload {
@@ -29,6 +30,7 @@ export interface CrearReportePayload {
   tipoProblema: TipoProblema;
   prioridad: Prioridad;
   descripcion: string;
+  evidenciaImagen?: string | null;
 }
 
 /**
@@ -40,6 +42,7 @@ export interface CrearReporteRequestDTO {
   descripcion: string;
   prioridad: Prioridad;
   reportadoPor?: string;
+  evidenciaImagen?: string | null;
 }
 
 /**
@@ -50,4 +53,5 @@ export interface ActualizarReporteRequestDTO {
   tipoProblema: TipoProblema;
   prioridad: Prioridad;
   estado: EstadoReporte;
+  evidenciaImagen?: string | null;
 }

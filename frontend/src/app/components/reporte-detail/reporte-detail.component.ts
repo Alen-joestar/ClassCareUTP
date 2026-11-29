@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,6 +14,7 @@ import { ReporteService } from '../../services/reporte.service';
   selector: 'app-reporte-detail',
   imports: [
     DatePipe,
+    FormsModule,
     RouterLink,
     MatIconModule,
     MatSnackBarModule
@@ -30,6 +32,9 @@ export class ReporteDetailComponent {
 
   readonly reporteId = signal<number | null>(null);
   readonly confirmandoEliminacion = signal<boolean>(false);
+  readonly visorImagenAbierto = signal<boolean>(false);
+  readonly notaSeguimiento = signal<string>('');
+  readonly guardandoNota = signal<boolean>(false);
 
   // Reporte reactivo calculado a partir del parámetro de ruta :id y del servicio
   readonly reporte = computed(() => {
@@ -56,6 +61,74 @@ export class ReporteDetailComponent {
       window.print();
       document.title = tituloOriginal;
     }
+  }
+
+  abrirVisorImagen(): void {
+    this.visorImagenAbierto.set(true);
+  }
+
+  cerrarVisorImagen(): void {
+    this.visorImagenAbierto.set(false);
+  }
+
+  // Mejora 4: Anexar Nota Rápida de Seguimiento / Inspección al Diagnóstico
+  registrarNotaSeguimiento(): void {
+    const actual = this.reporte();
+    const texto = this.notaSeguimiento().trim();
+    if (!actual || !texto || texto.length < 4) {
+      return;
+    }
+    if (!this.authService.puedeActualizarReportes()) {
+      this.snackBar.open(
+        'Inicia sesión como Especialista Técnico o Administrador para registrar notas de seguimiento.',
+        'Cerrar',
+        { duration: 3500 }
+      );
+      return;
+    }
+
+    const autor =
+      this.authService.sesion()?.nombreCompleto ||
+      this.authService.sesion()?.username ||
+      'Soporte Técnico';
+    const ahora = new Date();
+    const horaStr = ahora.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+    const nuevaDescripcion = `${actual.descripcion}\n• [Seguimiento ${horaStr} - ${autor}]: ${texto}`;
+
+    this.guardandoNota.set(true);
+    this.reporteService
+      .actualizarDetallesReporte(actual.id, {
+        tipoProblema: actual.tipoProblema,
+        prioridad: actual.prioridad,
+        descripcion: nuevaDescripcion,
+        evidenciaImagen: actual.evidenciaImagen
+      })
+      .subscribe({
+        next: () => {
+          this.guardandoNota.set(false);
+          this.notaSeguimiento.set('');
+          this.snackBar.open('Nota de seguimiento técnico anexada al expediente.', 'OK', {
+            duration: 3200,
+            horizontalPosition: 'end',
+            verticalPosition: 'bottom'
+          });
+        },
+        error: () => {
+          this.guardandoNota.set(false);
+          this.snackBar.open('No se pudo guardar la nota de seguimiento.', 'Cerrar', {
+            duration: 3500
+          });
+        }
+      });
+  }
+
+  // Mejora 5: Nivel SLA en Detalle
+  getSlaDetalle(prioridad: Prioridad, estado: EstadoReporte): string {
+    if (estado === 'RESUELTO') return 'SLA Cumplido • Incidencia Cerrada';
+    if (estado === 'EN_ATENCION') return 'En Intervención Técnica en Sitio';
+    if (prioridad === 'ALTA') return 'SLA Crítico • Despacho Prioritario (< 1h)';
+    if (prioridad === 'MEDIA') return 'SLA Estándar • Atención en Turno (< 4h)';
+    return 'SLA Programado (< 24h)';
   }
 
   getEstadoFormalActa(estado: EstadoReporte): string {

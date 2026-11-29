@@ -42,6 +42,7 @@ export class ReporteListComponent {
   readonly sortBy = signal<OrdenReportes>('RECIENTES');
   readonly soloMisReportes = signal<boolean>(false);
   readonly mostrarMenuFiltros = signal<boolean>(false);
+  readonly modoVista = signal<'cards' | 'table'>('cards');
 
   // Cantidad de filtros/ordenamientos activos dentro del menú desplegable
   readonly totalFiltrosActivos = computed(() => {
@@ -113,6 +114,61 @@ export class ReporteListComponent {
   readonly totalPendientes = computed(() => this.reportes().filter(r => r.estado === 'PENDIENTE').length);
   readonly totalEnAtencion = computed(() => this.reportes().filter(r => r.estado === 'EN_ATENCION').length);
   readonly totalResueltos = computed(() => this.reportes().filter(r => r.estado === 'RESUELTO').length);
+
+  // Mejora 3: Tasa de Resolución (%) y Distribución Analítica por Categoría
+  readonly tasaResolucion = computed(() => {
+    const total = this.totalIncidencias();
+    if (total === 0) return 0;
+    return Math.round((this.totalResueltos() / total) * 100);
+  });
+
+  readonly resumenCategorias = computed(() => {
+    const lista = this.reportes();
+    const total = lista.length || 1;
+    const tipos: TipoProblema[] = ['TECNOLOGICO', 'ELECTRICO', 'MOBILIARIO', 'INFRAESTRUCTURA', 'OTRO'];
+    return tipos.map(tipo => {
+      const cantidad = lista.filter(r => r.tipoProblema === tipo).length;
+      return {
+        tipo,
+        label: this.getCategoriaLabel(tipo),
+        icono: this.getCategoriaIcon(tipo),
+        cantidad,
+        porcentaje: lista.length === 0 ? 0 : Math.round((cantidad / total) * 100)
+      };
+    });
+  });
+
+  cambiarModoVista(modo: 'cards' | 'table'): void {
+    this.modoVista.set(modo);
+  }
+
+  toggleCategoriaRapida(tipo: TipoProblema): void {
+    this.selectedCategoria.update(actual => (actual === tipo ? '' : tipo));
+  }
+
+  // Mejora 5: Cálculo de Nivel de Urgencia SLA y Tiempo Relativo
+  getSlaEtiqueta(prioridad: Prioridad, estado: EstadoReporte): string {
+    if (estado === 'RESUELTO') {
+      return 'SLA Cumplido • Cerrado';
+    }
+    if (estado === 'EN_ATENCION') {
+      return prioridad === 'ALTA' ? 'SLA Crítico • En Sitio' : 'Intervención Activa';
+    }
+    if (prioridad === 'ALTA') {
+      return 'SLA Crítico • Despacho Inmediato';
+    }
+    if (prioridad === 'MEDIA') {
+      return 'SLA Estándar • En Cola (< 4h)';
+    }
+    return 'SLA Programado (< 24h)';
+  }
+
+  getSlaNivel(prioridad: Prioridad, estado: EstadoReporte): 'critico' | 'activo' | 'cumplido' | 'normal' {
+    if (estado === 'RESUELTO') return 'cumplido';
+    if (prioridad === 'ALTA') return 'critico';
+    if (estado === 'EN_ATENCION') return 'activo';
+    return 'normal';
+  }
 
   formatCount(count: number): string {
     return String(count).padStart(2, '0');
