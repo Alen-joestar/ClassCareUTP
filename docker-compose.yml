@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: classcare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: classcare_db
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d classcare_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - classcare-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: classcare-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/classcare_db
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      APP_SECURITY_TECNICO_PASSWORD: ${APP_SECURITY_TECNICO_PASSWORD:-tecnico123}
+      APP_SECURITY_ADMIN_PASSWORD: ${APP_SECURITY_ADMIN_PASSWORD:-admin123}
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:80,http://localhost
+    ports:
+      - "8080:8080"
+    networks:
+      - classcare-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: classcare-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - classcare-network
+
+volumes:
+  postgres_data:
+
+networks:
+  classcare-network:
+    driver: bridge
