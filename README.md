@@ -13,14 +13,14 @@ El repositorio está organizado en dos directorios principales que conservan la 
 ```text
 ClassCareUTP/
 ├── backend/                  # API REST con Spring Boot, JPA/PostgreSQL, JWT y suites de pruebas
-│   ├── src/main/java/        # Código fuente modular (reportes, aulas, atenciones, security, config)
+│   ├── src/main/java/        # Código fuente modular (reportes, aulas, atenciones, notificaciones, security)
 │   ├── src/main/resources/   # Configuración (application.properties) y vistas estáticas legacy
 │   ├── src/test/             # Pruebas unitarias, de integración JPA/Security y End-to-End (E2E)
 │   ├── build.gradle          # Dependencias y configuración de compilación Gradle
 │   └── gradlew / gradlew.bat # Gradle Wrapper
 └── frontend/                 # Aplicación SPA con Angular 22 y Angular Material 3
     ├── src/app/
-    │   ├── components/       # Módulos visuales (reporte-list, reporte-detail, reporte-form, atencion-list)
+    │   ├── components/       # Módulos visuales (reportes, atenciones y centro de notificaciones)
     │   ├── aula/             # Componente, modelo y servicio del módulo de Aulas
     │   ├── interceptors/     # Interceptor funcional HTTP para inyección automática de Bearer JWT
     │   ├── models/           # Contratos TypeScript (Reporte, Atencion, Auth)
@@ -46,6 +46,12 @@ ClassCareUTP/
 * **Bandeja de Triaje y Seguimiento Técnico:** Panel con indicadores clave (KPIs), línea de tiempo (*stepper*) del progreso de atención, apertura de órdenes de trabajo y modal de resolución técnica.
 * **Trazabilidad de Soporte:** Registro del técnico encargado, observaciones de diagnóstico, acciones correctivas aplicadas y sincronización reactiva con el backend mediante `HttpClient` y seguridad JWT.
 
+### 4. Notificaciones por aula
+* **Aulas seguidas:** Cada usuario autenticado elige las aulas que desea monitorear; la preferencia se conserva en PostgreSQL.
+* **Avisos persistentes:** La campana muestra reportes nuevos, inicios de atención y problemas solucionados en las aulas seguidas. Las notificaciones se pueden marcar como leídas y abren el reporte asociado.
+* **Entrega en tiempo real:** Un flujo SSE autenticado avisa a la campana al confirmar un cambio; si la conexión se interrumpe, el cliente intenta reconectarse y mantiene una consulta de respaldo cada 30 segundos.
+* **API protegida:** `/api/notificaciones/**` requiere autenticación JWT y solo devuelve las notificaciones del usuario actual.
+
 ---
 
 ## Seguridad y Autenticación JWT (RBAC)
@@ -55,6 +61,7 @@ El sistema implementa una arquitectura de seguridad *stateless* con **Spring Sec
 * **Consultas y Registro Inicial (`GET` / `POST`):** Acceso público para permitir que docentes y alumnos consulten el estado de las aulas y reporten incidencias.
 * **Actualización y Gestión Técnica (`PUT /api/reportes/**`, `POST/PUT/DELETE /api/aulas/**`, `PUT /api/atenciones/**`):** Restringido mediante token JWT a los roles `ROLE_TECNICO` y `ROLE_ADMIN`.
 * **Eliminación de Reportes (`DELETE /api/reportes/**`):** Restringido exclusivamente al rol `ROLE_ADMIN`.
+* **Notificaciones (`/api/notificaciones/**`):** Requiere una sesión JWT y aísla suscripciones, conteos y lecturas por usuario.
 
 ### Credenciales de Prueba (`/api/auth/login` y Panel JWT en Navbar)
 
@@ -137,4 +144,5 @@ npm.cmd start
   * **API de Reportes:** [http://localhost:8080/api/reportes](http://localhost:8080/api/reportes)
   * **API de Aulas:** [http://localhost:8080/api/aulas](http://localhost:8080/api/aulas)
   * **API de Atenciones:** [http://localhost:8080/api/atenciones](http://localhost:8080/api/atenciones)
+  * **API de Notificaciones:** `/api/notificaciones` (requiere JWT)
   * **Vistas Estáticas Legacy:** [http://localhost:8080/index.html](http://localhost:8080/index.html) | [http://localhost:8080/aulas/index.html](http://localhost:8080/aulas/index.html) | [http://localhost:8080/atenciones/index.html](http://localhost:8080/atenciones/index.html)

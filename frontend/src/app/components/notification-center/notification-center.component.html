@@ -1,0 +1,118 @@
+<div class="notification-center">
+  <button
+    type="button"
+    class="notification-bell"
+    aria-label="Abrir notificaciones"
+    [attr.aria-expanded]="abierto()"
+    (click)="alternarPanel()">
+    <mat-icon>notifications</mat-icon>
+    @if (noLeidas() > 0) {
+      <span class="notification-badge">{{ noLeidas() > 99 ? '99+' : noLeidas() }}</span>
+    }
+  </button>
+
+  @if (abierto()) {
+    <section class="notification-popover" role="dialog" aria-label="Centro de notificaciones">
+      @if (panel() === 'notificaciones') {
+        <header class="notification-header">
+          <div>
+            <h2>Notificaciones</h2>
+            <span>{{ noLeidas() }} sin leer</span>
+          </div>
+          <button type="button" class="notification-icon-button" (click)="mostrarAulasSeguidas()">
+            <mat-icon>tune</mat-icon>
+            <span>Aulas seguidas</span>
+          </button>
+        </header>
+
+        @if (error()) {
+          <p class="notification-error" role="alert">{{ error() }}</p>
+        }
+
+        @if (notificaciones().length > 0) {
+          <div class="notification-list">
+            @for (notificacion of notificaciones(); track notificacion.id) {
+              <button
+                type="button"
+                class="notification-item"
+                [class.notification-item--unread]="!notificacion.leida"
+                (click)="abrirNotificacion(notificacion)">
+                <span class="notification-item__icon">
+                  <mat-icon>{{ iconoNotificacion(notificacion.tipo) }}</mat-icon>
+                </span>
+                <span class="notification-item__content">
+                  <strong>{{ notificacion.titulo }}</strong>
+                  <span>{{ notificacion.mensaje }}</span>
+                  <time>{{ notificacion.fechaRegistro | date:'dd MMM yyyy, HH:mm' }}</time>
+                </span>
+                @if (!notificacion.leida) {
+                  <i class="notification-unread-dot" aria-label="Sin leer"></i>
+                }
+              </button>
+            }
+          </div>
+          @if (noLeidas() > 0) {
+            <footer class="notification-footer">
+              <button type="button" (click)="marcarTodasLeidas()">Marcar todas como leídas</button>
+            </footer>
+          }
+        } @else if (!error()) {
+          <div class="notification-empty">
+            <mat-icon>notifications_none</mat-icon>
+            <strong>No tienes notificaciones</strong>
+            <span>Sigue aulas para enterarte de nuevos reportes y soluciones.</span>
+          </div>
+        }
+      } @else {
+        <header class="notification-header">
+          <button type="button" class="notification-back" (click)="panel.set('notificaciones')">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div>
+            <h2>Aulas seguidas</h2>
+            <span>Elige las aulas que quieres monitorear</span>
+          </div>
+        </header>
+
+        @if (error()) {
+          <p class="notification-error" role="alert">{{ error() }}</p>
+        }
+
+        @if (cargandoAulas()) {
+          <div class="notification-empty"><span>Cargando aulas…</span></div>
+        } @else {
+          <label class="subscription-search">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            <input
+              type="search"
+              placeholder="Buscar por aula o ubicación"
+              aria-label="Buscar aulas para seguir"
+              [value]="busquedaAulas()"
+              (input)="buscarAulas($event)">
+          </label>
+          <div class="subscription-list">
+            @for (aula of aulasFiltradas(); track aula.id) {
+              <label class="subscription-item">
+                <input
+                  type="checkbox"
+                  [checked]="aulasSeleccionadas().includes(aula.id)"
+                  (change)="cambiarSeleccion(aula.id, $event)">
+                <span><strong>{{ aula.codigo }}</strong><small>{{ aula.ubicacion }}</small></span>
+              </label>
+            } @empty {
+              <div class="notification-empty">
+                <span>{{ busquedaAulas().trim() ? 'No se encontraron aulas que coincidan.' : 'No hay aulas disponibles para seguir.' }}</span>
+              </div>
+            }
+          </div>
+          <footer class="notification-footer notification-footer--actions">
+            <span>{{ aulasSeleccionadas().length }} aulas seleccionadas</span>
+            <button type="button" [disabled]="guardandoAulas()" (click)="guardarSuscripciones()">
+              {{ guardandoAulas() ? 'Guardando…' : 'Guardar selección' }}
+            </button>
+          </footer>
+        }
+      }
+    </section>
+  }
+</div>

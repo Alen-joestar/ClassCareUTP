@@ -8,10 +8,15 @@ import com.utp.herDesarrollo.atenciones.exception.ReglaNegocioAtencionException;
 import com.utp.herDesarrollo.atenciones.model.Atencion;
 import com.utp.herDesarrollo.atenciones.model.EstadoAtencion;
 import com.utp.herDesarrollo.atenciones.repository.AtencionRepository;
+import com.utp.herDesarrollo.aulas.model.Aula;
+import com.utp.herDesarrollo.aulas.repository.AulaRepository;
 import com.utp.herDesarrollo.reportes.application.exception.RecursoNoEncontradoException;
 import com.utp.herDesarrollo.reportes.domain.model.EstadoReporte;
 import com.utp.herDesarrollo.reportes.domain.model.Reporte;
+import com.utp.herDesarrollo.reportes.domain.model.TipoProblema;
 import com.utp.herDesarrollo.reportes.domain.repository.ReporteRepository;
+import com.utp.herDesarrollo.notificaciones.model.TipoNotificacion;
+import com.utp.herDesarrollo.notificaciones.service.NotificacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +42,12 @@ class AtencionServiceImplTest {
 
     @Mock
     private ReporteRepository reporteRepository;
+
+    @Mock
+    private AulaRepository aulaRepository;
+
+    @Mock
+    private NotificacionService notificacionService;
 
     @InjectMocks
     private AtencionServiceImpl service;
@@ -128,6 +139,8 @@ class AtencionServiceImplTest {
     @Test
     @DisplayName("Debe transicionar correctamente de PENDIENTE a EN_ATENCION")
     void debeTransicionarDePendienteAEnAtencion() {
+        reporteEjemplo.setAula(new Aula(7L, "A-101", "Pabellón A", 30, "Disponible"));
+        reporteEjemplo.setTipoProblema(TipoProblema.TECNOLOGICO);
         ActualizarEstadoAtencionDTO dto = new ActualizarEstadoAtencionDTO(
                 EstadoAtencion.EN_ATENCION, "Técnico revisando el equipo", "tecnico01"
         );
@@ -142,6 +155,11 @@ class AtencionServiceImplTest {
         AtencionResponseDTO resultado = service.actualizarEstado(10L, dto);
 
         assertEquals(EstadoAtencion.EN_ATENCION, resultado.getEstado());
+        verify(notificacionService).notificarSuscriptores(
+                7L, "A-101", 1L, "TECNOLOGICO", TipoNotificacion.ATENCION_INICIADA);
+        verify(notificacionService).notificarSuscriptores(
+                7L, "A-101", 1L, "TECNOLOGICO",
+                com.utp.herDesarrollo.notificaciones.model.TipoNotificacion.ATENCION_INICIADA);
     }
 
     @Test
