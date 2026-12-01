@@ -7,6 +7,8 @@ import com.utp.herDesarrollo.reportes.application.dto.ReporteResponseDTO;
 import com.utp.herDesarrollo.reportes.domain.model.EstadoReporte;
 import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 import com.utp.herDesarrollo.reportes.domain.repository.ReporteRepository;
+import com.utp.herDesarrollo.notificaciones.service.NotificacionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +26,22 @@ public class AulaService {
 
     private final AulaRepository aulaRepository;
     private final ReporteRepository reporteRepository;
+    private final NotificacionService notificacionService;
 
     public AulaService(
             AulaRepository aulaRepository,
             ReporteRepository reporteRepository) {
+        this(aulaRepository, reporteRepository, null);
+    }
+
+    @Autowired
+    public AulaService(
+            AulaRepository aulaRepository,
+            ReporteRepository reporteRepository,
+            NotificacionService notificacionService) {
         this.aulaRepository = aulaRepository;
         this.reporteRepository = reporteRepository;
+        this.notificacionService = notificacionService;
     }
 
     @Transactional(readOnly = true)
@@ -184,6 +196,9 @@ public class AulaService {
                             + "los reportes históricos deben conservar su aula");
         }
 
+        if (notificacionService != null) {
+            notificacionService.eliminarSuscripcionesAula(id);
+        }
         aulaRepository.delete(aula);
     }
 

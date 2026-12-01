@@ -55,7 +55,7 @@
     <label class="select-field">
       <span class="sr-only">Estado del aula</span>
       <mat-icon>filter_list</mat-icon>
-      <select [ngModel]="estadoSeleccionado()" (ngModelChange)="estadoSeleccionado.set($event)" aria-label="Filtrar por estado del aula">
+      <select [ngModel]="estadoSeleccionado()" (ngModelChange)="cambiarEstadoAula($event)" aria-label="Filtrar por estado del aula">
         <option value="">Todos los estados</option>
         <option value="Disponible">Disponible</option>
         <option value="Ocupada">Ocupada</option>
@@ -66,7 +66,7 @@
     <label class="select-field">
       <span class="sr-only">Disponibilidad</span>
       <mat-icon>event_available</mat-icon>
-      <select [ngModel]="disponibilidadSeleccionada()" (ngModelChange)="disponibilidadSeleccionada.set($event)" aria-label="Filtrar por disponibilidad">
+      <select [ngModel]="disponibilidadSeleccionada()" (ngModelChange)="cambiarDisponibilidad($event)" aria-label="Filtrar por disponibilidad">
         <option value="">Toda disponibilidad</option>
         <option value="disponible">Disponible ahora</option>
         <option value="no-disponible">No disponible</option>
@@ -76,7 +76,7 @@
     <label class="select-field">
       <span class="sr-only">Estado de incidencia</span>
       <mat-icon>assignment</mat-icon>
-      <select [ngModel]="incidenciaSeleccionada()" (ngModelChange)="incidenciaSeleccionada.set($event)" aria-label="Filtrar por estado de incidencia">
+      <select [ngModel]="incidenciaSeleccionada()" (ngModelChange)="cambiarIncidencia($event)" aria-label="Filtrar por estado de incidencia">
         <option value="">Todos los estados</option>
         <option value="sin-incidencias">Sin incidencias</option>
         <option value="Pendiente">Pendiente</option>
@@ -114,7 +114,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (aula of aulasFiltradas(); track aula.codigo) {
+          @for (aula of aulasPaginadas(); track aula.codigo) {
             <tr>
               <td><span class="room-code">{{ aula.codigo }}</span></td>
               <td>{{ aula.ubicacion }}</td>
@@ -165,6 +165,43 @@
         </tbody>
       </table>
     </div>
+    @if (aulasFiltradas().length > 0) {
+      <nav class="tracking-pagination" aria-label="Paginación del seguimiento de aulas">
+        <p class="tracking-pagination__summary">
+          Mostrando {{ primerResultado() }}–{{ ultimoResultado() }} de {{ aulasFiltradas().length }} aulas
+        </p>
+        @if (totalPaginas() > 1) {
+          <div class="tracking-pagination__controls">
+            <button
+              type="button"
+              class="tracking-pagination__button tracking-pagination__step"
+              [disabled]="paginaActualVisible() === 1"
+              (click)="irPagina(paginaActualVisible() - 1)"
+              aria-label="Página anterior">
+              <mat-icon>chevron_left</mat-icon><span>Anterior</span>
+            </button>
+            @for (pagina of paginasVisibles(); track pagina) {
+              <button
+                type="button"
+                class="tracking-pagination__button"
+                [class.tracking-pagination__button--active]="pagina === paginaActualVisible()"
+                [attr.aria-current]="pagina === paginaActualVisible() ? 'page' : null"
+                (click)="irPagina(pagina)">
+                {{ pagina }}
+              </button>
+            }
+            <button
+              type="button"
+              class="tracking-pagination__button tracking-pagination__step"
+              [disabled]="paginaActualVisible() === totalPaginas()"
+              (click)="irPagina(paginaActualVisible() + 1)"
+              aria-label="Página siguiente">
+              <span>Siguiente</span><mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        }
+      </nav>
+    }
   </section>
 </section>
 

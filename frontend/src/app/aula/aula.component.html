@@ -345,7 +345,20 @@
                 </div>
               </div>
 
-              <span class="ticket-id-tag">#{{ formatCount(aula.id) }}</span>
+              <div class="room-header-actions">
+                <span class="ticket-id-tag">#{{ formatCount(aula.id) }}</span>
+                <button
+                  type="button"
+                  class="m3-follow-btn"
+                  [class.m3-follow-btn--active]="estaSiguiendoAula(aula.id)"
+                  [disabled]="cargandoSeguimiento() || guardandoSeguimiento()"
+                  [attr.aria-pressed]="estaSiguiendoAula(aula.id)"
+                  [attr.aria-label]="(estaSiguiendoAula(aula.id) ? 'Dejar de seguir ' : 'Seguir ') + aula.codigo"
+                  [title]="estaSiguiendoAula(aula.id) ? 'Dejar de seguir esta aula' : 'Recibir notificaciones de esta aula'"
+                  (click)="alternarSeguimientoAula(aula)">
+                  <mat-icon>{{ estaSiguiendoAula(aula.id) ? 'notifications_active' : 'notifications_none' }}</mat-icon>
+                </button>
+              </div>
             </header>
 
             <div class="room-arch-body">

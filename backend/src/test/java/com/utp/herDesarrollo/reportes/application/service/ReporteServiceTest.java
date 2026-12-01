@@ -13,6 +13,8 @@ import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 import com.utp.herDesarrollo.reportes.domain.model.Reporte;
 import com.utp.herDesarrollo.reportes.domain.model.TipoProblema;
 import com.utp.herDesarrollo.reportes.domain.repository.ReporteRepository;
+import com.utp.herDesarrollo.notificaciones.model.TipoNotificacion;
+import com.utp.herDesarrollo.notificaciones.service.NotificacionService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,6 +40,9 @@ class ReporteServiceTest {
 
     @Mock
     private AulaRepository aulaRepository;
+
+    @Mock
+    private NotificacionService notificacionService;
 
     @InjectMocks
     private ReporteServiceImpl reporteService;
@@ -81,6 +86,8 @@ class ReporteServiceTest {
         Reporte reporteEnviado = captor.getValue();
         assertEquals(EstadoReporte.PENDIENTE, reporteEnviado.getEstado());
         assertNotNull(reporteEnviado.getFechaRegistro());
+        verify(notificacionService).notificarSuscriptores(
+                1L, "A-101", 1L, "TECNOLOGICO", TipoNotificacion.NUEVO_REPORTE);
     }
 
     @Test

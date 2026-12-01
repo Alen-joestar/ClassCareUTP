@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
+import { NotificacionService } from '../services/notificacion.service';
 import { AuthService } from '../services/auth.service';
 import { Aula, AulaFormData } from './aula.model';
 import { AulaService } from './aula.service';
@@ -25,6 +26,7 @@ const AULAS_POR_PAGINA = 6;
 export class AulaComponent implements OnInit {
   private readonly aulaService = inject(AulaService);
   private readonly authService = inject(AuthService);
+  private readonly notificacionService = inject(NotificacionService);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly aulas = this.aulaService.aulas;
@@ -32,6 +34,8 @@ export class AulaComponent implements OnInit {
   readonly estadoSeleccionado = signal('');
   readonly capacidadMinima = signal<number | null>(null);
   readonly cargando = signal(false);
+  readonly cargandoSeguimiento = signal(false);
+  readonly guardandoSeguimiento = signal(false);
   readonly errorCarga = signal('');
   readonly formularioVisible = signal(false);
   readonly aulaAEliminar = signal<Aula | null>(null);
@@ -119,6 +123,18 @@ export class AulaComponent implements OnInit {
 
   ngOnInit(): void {
     void this.cargarAulas();
+    if (this.authService.autenticado()) {
+      this.cargandoSeguimiento.set(true);
+      this.notificacionService.cargarAulasSeguidas().subscribe({
+        error: error => {
+          this.cargandoSeguimiento.set(false);
+          this.mostrarNotificacion(
+            this.aulaService.mensajeError(error, 'No se pudieron cargar las aulas seguidas.')
+          );
+        },
+        complete: () => this.cargandoSeguimiento.set(false)
+      });
+    }
   }
 
   async cargarAulas(): Promise<void> {
@@ -158,6 +174,43 @@ export class AulaComponent implements OnInit {
   cambiarCapacidadMinima(valor: number | null): void {
     this.capacidadMinima.set(valor);
     this.paginaActual.set(1);
+  }
+
+  estaSiguiendoAula(aulaId: number): boolean {
+    return this.notificacionService.aulasSeguidas().some(aula => aula.aulaId === aulaId);
+  }
+
+  alternarSeguimientoAula(aula: Aula): void {
+    if (!this.authService.autenticado()) {
+      this.authService.abrirPanel();
+      this.mostrarNotificacion('Inicia sesión para seguir aulas y recibir notificaciones.');
+      return;
+    }
+    if (this.guardandoSeguimiento() || this.cargandoSeguimiento()) {
+      return;
+    }
+
+    const idsActuales = this.notificacionService.aulasSeguidas().map(item => item.aulaId);
+    const siguiendo = idsActuales.includes(aula.id);
+    const nuevosIds = siguiendo
+      ? idsActuales.filter(id => id !== aula.id)
+      : [...idsActuales, aula.id];
+
+    this.guardandoSeguimiento.set(true);
+    this.notificacionService.guardarAulasSeguidas(nuevosIds).subscribe({
+      next: () => this.mostrarNotificacion(
+        siguiendo
+          ? `Dejaste de seguir el aula ${aula.codigo}.`
+          : `Ahora recibirás notificaciones del aula ${aula.codigo}.`
+      ),
+      error: error => {
+        this.mostrarNotificacion(
+          this.aulaService.mensajeError(error, 'No se pudo actualizar el seguimiento del aula.')
+        );
+        this.guardandoSeguimiento.set(false);
+      },
+      complete: () => this.guardandoSeguimiento.set(false)
+    });
   }
 
   irPagina(pagina: number): void {

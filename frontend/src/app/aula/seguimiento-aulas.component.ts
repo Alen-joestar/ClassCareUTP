@@ -15,6 +15,8 @@ type EstadoIncidencia = 'Pendiente' | 'En atención' | 'Solucionada';
 type FiltroDisponibilidad = '' | 'disponible' | 'no-disponible';
 type FiltroIncidencia = '' | 'sin-incidencias' | EstadoIncidencia;
 
+const AULAS_POR_PAGINA = 6;
+
 interface IncidenciaAula {
   reporteId: number;
   descripcion: string;
@@ -46,6 +48,7 @@ export class SeguimientoAulasComponent implements OnInit {
   readonly estadoSeleccionado = signal<'' | EstadoAula>('');
   readonly disponibilidadSeleccionada = signal<FiltroDisponibilidad>('');
   readonly incidenciaSeleccionada = signal<FiltroIncidencia>('');
+  readonly paginaActual = signal(1);
   private readonly aulaSeleccionadaId = signal<number | null>(null);
   readonly aulaSeleccionada = computed(() => {
     const id = this.aulaSeleccionadaId();
@@ -124,6 +127,34 @@ export class SeguimientoAulasComponent implements OnInit {
     });
   });
 
+  readonly totalPaginas = computed(() =>
+    Math.max(1, Math.ceil(this.aulasFiltradas().length / AULAS_POR_PAGINA))
+  );
+  readonly paginaActualVisible = computed(() =>
+    Math.min(this.paginaActual(), this.totalPaginas())
+  );
+  readonly paginasVisibles = computed(() => {
+    const total = this.totalPaginas();
+    const cantidad = Math.min(total, 5);
+    const inicio = Math.max(
+      1,
+      Math.min(this.paginaActualVisible() - 2, total - cantidad + 1)
+    );
+    return Array.from({ length: cantidad }, (_, indice) => inicio + indice);
+  });
+  readonly aulasPaginadas = computed(() => {
+    const inicio = (this.paginaActualVisible() - 1) * AULAS_POR_PAGINA;
+    return this.aulasFiltradas().slice(inicio, inicio + AULAS_POR_PAGINA);
+  });
+  readonly primerResultado = computed(() =>
+    this.aulasFiltradas().length === 0
+      ? 0
+      : (this.paginaActualVisible() - 1) * AULAS_POR_PAGINA + 1
+  );
+  readonly ultimoResultado = computed(() =>
+    Math.min(this.paginaActualVisible() * AULAS_POR_PAGINA, this.aulasFiltradas().length)
+  );
+
   readonly totalAulas = computed(() => this.aulas().length);
   readonly aulasDisponibles = computed(() =>
     this.aulas().filter(aula => this.normalizar(aula.estado) === 'disponible').length
@@ -149,6 +180,26 @@ export class SeguimientoAulasComponent implements OnInit {
 
   cambiarBusqueda(valor: string): void {
     this.busqueda.set(valor);
+    this.paginaActual.set(1);
+  }
+
+  cambiarEstadoAula(valor: '' | EstadoAula): void {
+    this.estadoSeleccionado.set(valor);
+    this.paginaActual.set(1);
+  }
+
+  cambiarDisponibilidad(valor: FiltroDisponibilidad): void {
+    this.disponibilidadSeleccionada.set(valor);
+    this.paginaActual.set(1);
+  }
+
+  cambiarIncidencia(valor: FiltroIncidencia): void {
+    this.incidenciaSeleccionada.set(valor);
+    this.paginaActual.set(1);
+  }
+
+  irPagina(pagina: number): void {
+    this.paginaActual.set(Math.max(1, Math.min(pagina, this.totalPaginas())));
   }
 
   limpiarFiltros(): void {
@@ -156,6 +207,7 @@ export class SeguimientoAulasComponent implements OnInit {
     this.estadoSeleccionado.set('');
     this.disponibilidadSeleccionada.set('');
     this.incidenciaSeleccionada.set('');
+    this.paginaActual.set(1);
   }
 
   abrirDetalles(aula: AulaSeguimiento): void {

@@ -7,6 +7,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PerfilDemo } from './models/auth.model';
 import { AuthService } from './services/auth.service';
+import { NotificationCenterComponent } from './components/notification-center/notification-center.component';
 
 @Component({
   selector: 'app-root',
@@ -18,7 +19,8 @@ import { AuthService } from './services/auth.service';
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    NotificationCenterComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'

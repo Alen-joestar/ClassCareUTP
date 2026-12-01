@@ -12,6 +12,9 @@ import com.utp.herDesarrollo.reportes.domain.model.EstadoReporte;
 import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 import com.utp.herDesarrollo.reportes.domain.model.Reporte;
 import com.utp.herDesarrollo.reportes.domain.repository.ReporteRepository;
+import com.utp.herDesarrollo.notificaciones.model.TipoNotificacion;
+import com.utp.herDesarrollo.notificaciones.service.NotificacionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,10 +30,20 @@ public class ReporteServiceImpl implements ReporteService {
 
     private final ReporteRepository reporteRepository;
     private final AulaRepository aulaRepository;
+    private final NotificacionService notificacionService;
 
     public ReporteServiceImpl(ReporteRepository reporteRepository, AulaRepository aulaRepository) {
+        this(reporteRepository, aulaRepository, null);
+    }
+
+    @Autowired
+    public ReporteServiceImpl(
+            ReporteRepository reporteRepository,
+            AulaRepository aulaRepository,
+            NotificacionService notificacionService) {
         this.reporteRepository = reporteRepository;
         this.aulaRepository = aulaRepository;
+        this.notificacionService = notificacionService;
     }
 
     @Override
@@ -94,6 +107,14 @@ public class ReporteServiceImpl implements ReporteService {
         nuevoReporte.setReportadoPor(autor);
 
         Reporte guardado = reporteRepository.save(nuevoReporte);
+        if (notificacionService != null && guardado.getAula() != null) {
+            notificacionService.notificarSuscriptores(
+                    guardado.getAula().getId(),
+                    guardado.getAulaId(),
+                    guardado.getId(),
+                    guardado.getTipoProblema().name(),
+                    TipoNotificacion.NUEVO_REPORTE);
+        }
         return ReporteResponseDTO.fromDomain(guardado);
     }
 
@@ -156,6 +177,7 @@ public class ReporteServiceImpl implements ReporteService {
 
         Reporte reporteExistente = reporteRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró el reporte con ID: " + id));
+        EstadoReporte estadoAnterior = reporteExistente.getEstado();
 
         if (reporteExistente.getEstado() == EstadoReporte.RESUELTO
                 && (dto.getEstado() == null || dto.getEstado() == EstadoReporte.RESUELTO)) {
@@ -207,6 +229,23 @@ public class ReporteServiceImpl implements ReporteService {
         }
 
         Reporte actualizado = reporteRepository.save(reporteExistente);
+        if (notificacionService != null
+                && estadoAnterior != actualizado.getEstado()
+                && actualizado.getAula() != null) {
+            TipoNotificacion tipoNotificacion = switch (actualizado.getEstado()) {
+                case EN_ATENCION -> TipoNotificacion.ATENCION_INICIADA;
+                case RESUELTO -> TipoNotificacion.INCIDENCIA_RESUELTA;
+                case PENDIENTE -> null;
+            };
+            if (tipoNotificacion != null) {
+                notificacionService.notificarSuscriptores(
+                        actualizado.getAula().getId(),
+                        actualizado.getAulaId(),
+                        actualizado.getId(),
+                        actualizado.getTipoProblema().name(),
+                        tipoNotificacion);
+            }
+        }
         return ReporteResponseDTO.fromDomain(actualizado);
     }
 
