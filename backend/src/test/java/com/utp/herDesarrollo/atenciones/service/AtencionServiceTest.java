@@ -167,6 +167,53 @@ class AtencionServiceImplTest {
     }
 
     @Test
+    @DisplayName("Debe registrar fechaInicioAtencion al iniciar atención técnica")
+    void debeRegistrarFechaInicioAtencionAlIniciar() {
+        ActualizarEstadoAtencionDTO dto = new ActualizarEstadoAtencionDTO(
+                EstadoAtencion.EN_ATENCION, "Técnico revisando el equipo", "tecnico01"
+        );
+        when(atencionRepository.findById(10L)).thenReturn(Optional.of(atencionEjemplo));
+        when(atencionRepository.save(any(Atencion.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AtencionResponseDTO resultado = service.actualizarEstado(10L, dto);
+
+        assertEquals(EstadoAtencion.EN_ATENCION, resultado.getEstado());
+        assertNotNull(resultado.getFechaInicioAtencion());
+    }
+
+    @Test
+    @DisplayName("Debe guardar evidencia fotográfica válida en Base64 al resolver atención")
+    void debeGuardarEvidenciaFotograficaAlResolver() {
+        atencionEjemplo.setEstado(EstadoAtencion.EN_ATENCION);
+        String img = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+        ActualizarEstadoAtencionDTO dto = new ActualizarEstadoAtencionDTO(
+                EstadoAtencion.RESUELTO, "Cable HDMI reemplazado", "tecnico01", img
+        );
+
+        when(atencionRepository.findById(10L)).thenReturn(Optional.of(atencionEjemplo));
+        when(atencionRepository.save(any(Atencion.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AtencionResponseDTO resultado = service.actualizarEstado(10L, dto);
+
+        assertEquals(EstadoAtencion.RESUELTO, resultado.getEstado());
+        assertEquals(img, resultado.getEvidenciaResolucion());
+    }
+
+    @Test
+    @DisplayName("Debe rechazar evidencia fotográfica con formato no válido al resolver")
+    void debeRechazarEvidenciaConFormatoInvalido() {
+        atencionEjemplo.setEstado(EstadoAtencion.EN_ATENCION);
+        ActualizarEstadoAtencionDTO dto = new ActualizarEstadoAtencionDTO(
+                EstadoAtencion.RESUELTO, "Cable HDMI reemplazado", "tecnico01", "archivo-invalido.txt"
+        );
+
+        when(atencionRepository.findById(10L)).thenReturn(Optional.of(atencionEjemplo));
+
+        assertThrows(ReglaNegocioAtencionException.class,
+                () -> service.actualizarEstado(10L, dto));
+    }
+
+    @Test
     @DisplayName("Debe rechazar transición inválida de PENDIENTE directo a RESUELTO")
     void debeRechazarTransicionInvalidaDePendienteAResuelto() {
         ActualizarEstadoAtencionDTO dto = new ActualizarEstadoAtencionDTO(

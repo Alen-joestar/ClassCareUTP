@@ -160,7 +160,21 @@ public class AtencionServiceImpl implements AtencionService {
         if (dto.getObservaciones() != null && !dto.getObservaciones().isBlank()) {
             atencion.setObservaciones(dto.getObservaciones().trim());
         }
+        if (dto.getNuevoEstado() == EstadoAtencion.EN_ATENCION && atencion.getFechaInicioAtencion() == null) {
+            atencion.setFechaInicioAtencion(LocalDateTime.now());
+        }
         if (dto.getNuevoEstado() == EstadoAtencion.RESUELTO) {
+            if (atencion.getFechaInicioAtencion() == null) {
+                atencion.setFechaInicioAtencion(atencion.getFechaRegistro());
+            }
+            if (dto.getEvidenciaResolucion() != null && !dto.getEvidenciaResolucion().isBlank()) {
+                String evidencia = dto.getEvidenciaResolucion().trim();
+                if (!evidencia.startsWith("data:image/")) {
+                    throw new ReglaNegocioAtencionException(
+                            "La evidencia fotográfica debe ser una imagen válida codificada en Base64.");
+                }
+                atencion.setEvidenciaResolucion(evidencia);
+            }
             atencion.setFechaResolucion(LocalDateTime.now());
         }
 
