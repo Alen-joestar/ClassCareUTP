@@ -7,14 +7,21 @@ public class ActualizarEstadoAtencionDTO {
     private EstadoAtencion nuevoEstado;
     private String observaciones;
     private String solicitadoPor;
+    private String evidenciaResolucion;
 
     public ActualizarEstadoAtencionDTO() {
     }
 
     public ActualizarEstadoAtencionDTO(EstadoAtencion nuevoEstado, String observaciones, String solicitadoPor) {
+        this(nuevoEstado, observaciones, solicitadoPor, null);
+    }
+
+    public ActualizarEstadoAtencionDTO(EstadoAtencion nuevoEstado, String observaciones,
+                                       String solicitadoPor, String evidenciaResolucion) {
         this.nuevoEstado = nuevoEstado;
         this.observaciones = observaciones;
         this.solicitadoPor = solicitadoPor;
+        this.evidenciaResolucion = evidenciaResolucion;
     }
 
     public EstadoAtencion getNuevoEstado() {
@@ -39,5 +46,13 @@ public class ActualizarEstadoAtencionDTO {
 
     public void setSolicitadoPor(String solicitadoPor) {
         this.solicitadoPor = solicitadoPor;
+    }
+
+    public String getEvidenciaResolucion() {
+        return evidenciaResolucion;
+    }
+
+    public void setEvidenciaResolucion(String evidenciaResolucion) {
+        this.evidenciaResolucion = evidenciaResolucion;
     }
 }

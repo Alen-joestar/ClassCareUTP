@@ -13,21 +13,39 @@ public class AtencionResponseDTO {
     private EstadoAtencion estado;
     private String observaciones;
     private LocalDateTime fechaRegistro;
+    private LocalDateTime fechaInicioAtencion;
     private LocalDateTime fechaResolucion;
+    private String evidenciaResolucion;
 
     public AtencionResponseDTO() {
     }
 
     public AtencionResponseDTO(Long id, Long reporteId, String tecnicoEncargado,
-                                EstadoAtencion estado, String observaciones,
-                                LocalDateTime fechaRegistro, LocalDateTime fechaResolucion) {
+                               EstadoAtencion estado, String observaciones,
+                               LocalDateTime fechaRegistro, LocalDateTime fechaResolucion) {
+        this(id, reporteId, tecnicoEncargado, estado, observaciones, fechaRegistro, null, fechaResolucion, null);
+    }
+
+    public AtencionResponseDTO(Long id, Long reporteId, String tecnicoEncargado,
+                               EstadoAtencion estado, String observaciones,
+                               LocalDateTime fechaRegistro, LocalDateTime fechaInicioAtencion,
+                               LocalDateTime fechaResolucion) {
+        this(id, reporteId, tecnicoEncargado, estado, observaciones, fechaRegistro, fechaInicioAtencion, fechaResolucion, null);
+    }
+
+    public AtencionResponseDTO(Long id, Long reporteId, String tecnicoEncargado,
+                               EstadoAtencion estado, String observaciones,
+                               LocalDateTime fechaRegistro, LocalDateTime fechaInicioAtencion,
+                               LocalDateTime fechaResolucion, String evidenciaResolucion) {
         this.id = id;
         this.reporteId = reporteId;
         this.tecnicoEncargado = tecnicoEncargado;
         this.estado = estado;
         this.observaciones = observaciones;
         this.fechaRegistro = fechaRegistro;
+        this.fechaInicioAtencion = fechaInicioAtencion;
         this.fechaResolucion = fechaResolucion;
+        this.evidenciaResolucion = evidenciaResolucion;
     }
 
     public static AtencionResponseDTO fromDomain(Atencion atencion) {
@@ -41,7 +59,9 @@ public class AtencionResponseDTO {
                 atencion.getEstado(),
                 atencion.getObservaciones(),
                 atencion.getFechaRegistro(),
-                atencion.getFechaResolucion()
+                atencion.getFechaInicioAtencion(),
+                atencion.getFechaResolucion(),
+                atencion.getEvidenciaResolucion()
         );
     }
 
@@ -93,11 +113,27 @@ public class AtencionResponseDTO {
         this.fechaRegistro = fechaRegistro;
     }
 
+    public LocalDateTime getFechaInicioAtencion() {
+        return fechaInicioAtencion;
+    }
+
+    public void setFechaInicioAtencion(LocalDateTime fechaInicioAtencion) {
+        this.fechaInicioAtencion = fechaInicioAtencion;
+    }
+
     public LocalDateTime getFechaResolucion() {
         return fechaResolucion;
     }
 
     public void setFechaResolucion(LocalDateTime fechaResolucion) {
         this.fechaResolucion = fechaResolucion;
+    }
+
+    public String getEvidenciaResolucion() {
+        return evidenciaResolucion;
+    }
+
+    public void setEvidenciaResolucion(String evidenciaResolucion) {
+        this.evidenciaResolucion = evidenciaResolucion;
     }
 }

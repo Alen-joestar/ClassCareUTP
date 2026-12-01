@@ -215,6 +215,16 @@
       }
     </div>
 
+    <button
+      type="button"
+      class="m3-btn-filter"
+      [disabled]="filteredAtenciones().length === 0"
+      title="Exportar órdenes técnicas visibles a formato CSV (Excel)"
+      (click)="exportarAtencionesCsv()">
+      <mat-icon aria-hidden="true">download</mat-icon>
+      <span>Exportar CSV</span>
+    </button>
+
     <button type="button" class="m3-btn-reset" aria-label="Limpiar todos los filtros aplicados" (click)="resetFilters()">
       <mat-icon aria-hidden="true">restart_alt</mat-icon>
       <span>Restablecer</span>
@@ -227,6 +237,69 @@
       </button>
     }
   </section>
+
+  <!-- Franja de Filtros Rápidos por Urgencia y Alerta SLA -->
+  <div class="quick-filter-strip" role="toolbar" aria-label="Filtros rápidos por urgencia y estado SLA">
+    <div class="qf-group">
+      <button
+        type="button"
+        class="qf-chip"
+        [class.active]="selectedPrioridad() === ''"
+        (click)="filterByPrioridad('')">
+        <span>Todas</span>
+      </button>
+      <button
+        type="button"
+        class="qf-chip qf-chip--alta"
+        [class.active]="selectedPrioridad() === 'ALTA'"
+        (click)="filterByPrioridad('ALTA')">
+        <mat-icon>priority_high</mat-icon>
+        <span>Crítica / Alta</span>
+      </button>
+      <button
+        type="button"
+        class="qf-chip qf-chip--media"
+        [class.active]="selectedPrioridad() === 'MEDIA'"
+        (click)="filterByPrioridad('MEDIA')">
+        <mat-icon>warning_amber</mat-icon>
+        <span>Media</span>
+      </button>
+      <button
+        type="button"
+        class="qf-chip qf-chip--baja"
+        [class.active]="selectedPrioridad() === 'BAJA'"
+        (click)="filterByPrioridad('BAJA')">
+        <mat-icon>check_circle</mat-icon>
+        <span>Baja</span>
+      </button>
+
+      <span class="qf-sep" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="qf-chip qf-chip--sla"
+        [class.active]="soloAlertaSla()"
+        (click)="toggleSoloAlertaSla()"
+        title="Mostrar únicamente órdenes con SLA excedido o en alerta crítica">
+        <mat-icon>notification_important</mat-icon>
+        <span>Alerta SLA ({{ totalAlertaSla() }})</span>
+      </button>
+
+      <button
+        type="button"
+        class="qf-chip"
+        [class.active]="ordenarPorUrgencia()"
+        (click)="toggleOrdenarPorUrgencia()"
+        title="Priorizar órdenes críticas arriba">
+        <mat-icon>swap_vert</mat-icon>
+        <span>{{ ordenarPorUrgencia() ? 'Orden: Urgencia' : 'Orden: Recientes' }}</span>
+      </button>
+    </div>
+
+    <span class="qf-counter">
+      Mostrando {{ filteredAtenciones().length }} de {{ totalAtenciones() }} órdenes
+    </span>
+  </div>
 
   <!-- Cuadrícula de Órdenes de Intervención Técnica (Chasis Articulado en 2 Módulos con Cintura Retraída y Pinza Superior) -->
   <section class="cards-grid" aria-live="polite">
@@ -254,13 +327,6 @@
               </span>
               <span class="workorder-room-line">
                 Aula {{ atencion.aulaCodigo || 'N/A' }}
-              </span>
-              <span class="urgency-pill"
-                [class.urgencia-alta]="getNivelUrgencia(atencion).clase === 'urgencia-alta'"
-                [class.urgencia-media]="getNivelUrgencia(atencion).clase === 'urgencia-media'"
-                [class.urgencia-baja]="getNivelUrgencia(atencion).clase === 'urgencia-baja'">
-                <mat-icon>{{ getNivelUrgencia(atencion).icono }}</mat-icon>
-                <span>{{ getNivelUrgencia(atencion).label }}</span>
               </span>
             </div>
           </div>
@@ -306,14 +372,22 @@
                 </span>
                 <div class="specialist-copy">
                   <span class="specialist-label">ESPECIALISTA RESPONSABLE</span>
-                  <strong class="specialist-name" [class.is-me]="atencion.tecnicoEncargado === tecnicoLogueado()">
+                  <strong class="specialist-name" [class.is-me]="esMiAtencion(atencion)">
                     {{ atencion.tecnicoEncargado }}
-                    @if (atencion.tecnicoEncargado === tecnicoLogueado()) {
+                    @if (esMiAtencion(atencion)) {
                       <span class="tag-me">(Tú)</span>
                     }
                   </strong>
                 </div>
               </div>
+
+              <span class="urgency-pill"
+                [class.urgencia-alta]="getNivelUrgencia(atencion).clase === 'urgencia-alta'"
+                [class.urgencia-media]="getNivelUrgencia(atencion).clase === 'urgencia-media'"
+                [class.urgencia-baja]="getNivelUrgencia(atencion).clase === 'urgencia-baja'">
+                <mat-icon aria-hidden="true">{{ getNivelUrgencia(atencion).icono }}</mat-icon>
+                <span>{{ getNivelUrgencia(atencion).label }}</span>
+              </span>
             </div>
 
             <!-- Bitácora Técnica de Campo (Logbook) -->
@@ -325,6 +399,13 @@
                 </span>
               </div>
               <p class="logbook-text">{{ atencion.observaciones || 'Sin observaciones técnicas registradas.' }}</p>
+              @if (atencion.evidenciaResolucion) {
+                <button type="button" class="card-evidence-pill" (click)="abrirModalFicha(atencion)" title="Ver fotografía de solución en la Ficha Técnica">
+                  <img [src]="atencion.evidenciaResolucion" alt="Evidencia técnica" class="card-evidence-thumb" />
+                  <mat-icon aria-hidden="true">photo_camera</mat-icon>
+                  <span>Evidencia fotográfica adjunta</span>
+                </button>
+              }
             </div>
           </div>
 
@@ -335,6 +416,12 @@
                 <mat-icon aria-hidden="true">schedule</mat-icon>
                 <span>Apertura: {{ atencion.fechaRegistro | date:'dd MMM, HH:mm' }}</span>
               </span>
+              @if (atencion.fechaInicioAtencion) {
+                <span class="time-entry">
+                  <mat-icon aria-hidden="true">play_circle</mat-icon>
+                  <span>En sitio desde: {{ atencion.fechaInicioAtencion | date:'dd MMM, HH:mm' }}</span>
+                </span>
+              }
               @if (atencion.fechaResolucion) {
                 <span class="time-entry time-entry--done">
                   <mat-icon aria-hidden="true">verified</mat-icon>
@@ -504,11 +591,46 @@
                 <textarea
                   id="resolucion-obs"
                   class="form-textarea"
-                  rows="3"
+                  rows="2"
                   placeholder="Detalla el procedimiento técnico ejecutado y las pruebas de funcionamiento realizadas en el aula..."
                   [ngModel]="resolucionObservaciones()"
                   (ngModelChange)="resolucionObservaciones.set($event)">
                 </textarea>
+              </div>
+            </div>
+
+            <!-- Evidencia Fotográfica Opcional de Solución -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="resolucion-foto" class="form-label">Evidencia Fotográfica de Solución (Opcional)</label>
+                <span class="form-hint">JPG/PNG/WebP • Compresión automática</span>
+              </div>
+              <div class="evidence-upload-box">
+                <input
+                  #fotoResolucionInput
+                  id="resolucion-foto"
+                  type="file"
+                  accept="image/*"
+                  class="evidence-file-input"
+                  (change)="onSeleccionarFotoResolucion($event)"
+                />
+                @if (!resolucionEvidencia()) {
+                  <label for="resolucion-foto" class="evidence-trigger">
+                    <mat-icon>add_a_photo</mat-icon>
+                    <span>Adjuntar fotografía del equipo o aula reparada</span>
+                  </label>
+                } @else {
+                  <div class="evidence-preview-row">
+                    <img [src]="resolucionEvidencia()" alt="Vista previa de solución" class="evidence-preview-img" />
+                    <div class="evidence-preview-meta">
+                      <strong>{{ resolucionEvidenciaNombre() || 'Evidencia lista' }}</strong>
+                      <span>Se incluirá en el Acta de Conformidad UTP</span>
+                    </div>
+                    <button type="button" class="evidence-remove-btn" (click)="quitarFotoResolucion(fotoResolucionInput)" title="Quitar fotografía">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                }
               </div>
             </div>
 
@@ -699,7 +821,7 @@
   <!-- Modal de Ficha Técnica / Acta de Conformidad Institucional UTP (Opción 2) -->
   @if (mostrarModalFicha()) {
     @if (atencionFicha(); as atencionActual) {
-      <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ficha-title" (click)="cerrarModalFicha()">
+      <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ficha-title" (click)="cerrarModalFicha()">
         <div class="modal-card modal-card--ficha printable-sheet" (click)="$event.stopPropagation()">
           <header class="ficha-header">
             <div class="ficha-header-top">
@@ -710,9 +832,14 @@
                   <span>DIRECCIÓN DE TECNOLOGÍAS Y OPERACIONES &bull; DTO</span>
                 </div>
               </div>
-              <div class="acta-code-box">
-                <span class="acta-lbl">ACTA INSTITUCIONAL DE INTERVENCIÓN</span>
-                <strong class="acta-num">{{ generarCodigoActa(atencionActual) }}</strong>
+              <div class="ficha-header-actions">
+                <div class="acta-code-box">
+                  <span class="acta-lbl">ACTA INSTITUCIONAL DE INTERVENCIÓN</span>
+                  <strong class="acta-num">{{ generarCodigoActa(atencionActual) }}</strong>
+                </div>
+                <button type="button" class="btn-ficha-x no-print" (click)="cerrarModalFicha()" aria-label="Cerrar Ficha Técnica">
+                  <mat-icon>close</mat-icon>
+                </button>
               </div>
             </div>
             <h3 id="modal-ficha-title" class="ficha-title">Certificado de Conformidad Técnica de Aula</h3>
@@ -750,6 +877,12 @@
                 <span class="cell-label">Fecha / Hora de Apertura</span>
                 <strong class="cell-val">{{ atencionActual.fechaRegistro | date:'dd/MM/yyyy • HH:mm' }}</strong>
               </div>
+              @if (atencionActual.fechaInicioAtencion) {
+                <div class="ficha-cell">
+                  <span class="cell-label">Inicio en Sitio</span>
+                  <strong class="cell-val">{{ atencionActual.fechaInicioAtencion | date:'dd/MM/yyyy • HH:mm' }}</strong>
+                </div>
+              }
               <div class="ficha-cell">
                 <span class="cell-label">Cumplimiento de SLA</span>
                 <strong class="cell-val">{{ calcularSLA(atencionActual).texto }} ({{ calcularSLA(atencionActual).badge }})</strong>
@@ -763,6 +896,15 @@
                 <p>{{ atencionActual.observaciones || 'Inspección de diagnóstico y verificación técnica ejecutada en el ambiente.' }}</p>
               </div>
             </div>
+
+            @if (atencionActual.evidenciaResolucion) {
+              <div class="ficha-evidence">
+                <span class="dictamen-label">EVIDENCIA FOTOGRÁFICA DE CONFORMIDAD</span>
+                <div class="ficha-evidence-frame">
+                  <img [src]="atencionActual.evidenciaResolucion" alt="Evidencia fotográfica de resolución técnica" />
+                </div>
+              </div>
+            }
 
             <!-- Declaración de Conformidad y Sellos -->
             <div class="ficha-signatures">
@@ -782,6 +924,10 @@
           </div>
 
           <footer class="ficha-footer no-print">
+            <button type="button" class="btn-ficha-close" (click)="copiarResumenFicha(atencionActual)">
+              <mat-icon>content_copy</mat-icon>
+              <span>Copiar Resumen</span>
+            </button>
             <button type="button" class="btn-ficha-print" (click)="imprimirFicha()">
               <mat-icon>print</mat-icon>
               <span>Imprimir Acta (A4)</span>

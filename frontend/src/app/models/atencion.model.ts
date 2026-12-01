@@ -8,7 +8,9 @@ export interface Atencion {
   estado: EstadoAtencion;
   observaciones?: string;
   fechaRegistro: string;
+  fechaInicioAtencion?: string | null;
   fechaResolucion?: string | null;
+  evidenciaResolucion?: string | null;
   // Campos enriquecidos para la mesa técnica en campus UTP
   aulaCodigo?: string;
   tipoProblema?: string;
@@ -24,7 +26,9 @@ export interface AtencionBackendDTO {
   estado: EstadoAtencion;
   observaciones?: string;
   fechaRegistro: string;
+  fechaInicioAtencion?: string | null;
   fechaResolucion?: string | null;
+  evidenciaResolucion?: string | null;
 }
 
 export interface CrearAtencionPayload {
@@ -42,6 +46,7 @@ export interface ActualizarEstadoPayload {
   nuevoEstado: EstadoAtencion;
   observaciones: string;
   solicitadoPor: string;
+  evidenciaResolucion?: string;
 }
 
 export interface FormularioResolucionData {

@@ -30,8 +30,14 @@ public class Atencion {
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
 
+    @Column(name = "fecha_inicio_atencion")
+    private LocalDateTime fechaInicioAtencion;
+
     @Column(name = "fecha_resolucion")
     private LocalDateTime fechaResolucion;
+
+    @Column(name = "evidencia_resolucion", columnDefinition = "TEXT")
+    private String evidenciaResolucion;
 
     public Atencion() {
     }
@@ -97,11 +103,27 @@ public class Atencion {
         this.fechaRegistro = fechaRegistro;
     }
 
+    public LocalDateTime getFechaInicioAtencion() {
+        return fechaInicioAtencion;
+    }
+
+    public void setFechaInicioAtencion(LocalDateTime fechaInicioAtencion) {
+        this.fechaInicioAtencion = fechaInicioAtencion;
+    }
+
     public LocalDateTime getFechaResolucion() {
         return fechaResolucion;
     }
 
     public void setFechaResolucion(LocalDateTime fechaResolucion) {
         this.fechaResolucion = fechaResolucion;
+    }
+
+    public String getEvidenciaResolucion() {
+        return evidenciaResolucion;
+    }
+
+    public void setEvidenciaResolucion(String evidenciaResolucion) {
+        this.evidenciaResolucion = evidenciaResolucion;
     }
 }
