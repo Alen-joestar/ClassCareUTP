@@ -200,7 +200,7 @@ export class AtencionListComponent {
         this.mostrarExito(`Orden #${atencion.id} iniciada con éxito. El caso pasó a estado EN ATENCIÓN.`);
       },
       error: (err) => {
-        this.mostrarAlerta(`Error al iniciar atención: ${err.message || 'Verifica los permisos en el servidor.'}`);
+        this.mostrarAlerta(`Error al iniciar atención: ${err?.error?.message || err.message || 'Verifica los permisos en el servidor.'}`);
       }
     });
   }
@@ -250,7 +250,7 @@ export class AtencionListComponent {
         this.mostrarExito(`Orden #${atencion.id} resuelta y certificada correctamente. ¡Aula 100% operativa!`);
       },
       error: (err) => {
-        this.errorResolucion.set(`No se pudo resolver la atención: ${err.message || 'Error en el servidor.'}`);
+        this.errorResolucion.set(`No se pudo resolver la atención: ${err?.error?.message || err.message || 'Error en el servidor.'}`);
       }
     });
   }

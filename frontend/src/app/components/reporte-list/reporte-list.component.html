@@ -60,6 +60,10 @@
     </div>
   </header>
 
+  @if (errorCarga(); as error) {
+    <div class="sync-error-banner" role="alert">{{ error }}</div>
+  }
+
   <!-- Barra de Filtros Tonal M3 (4 elementos principales: Búsqueda, Filtros, Restablecer, Nuevo Reporte) -->
   <div class="filter-bar">
     <div class="m3-input-box">

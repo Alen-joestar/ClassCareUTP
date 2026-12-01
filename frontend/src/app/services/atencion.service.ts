@@ -106,20 +106,21 @@ export class AtencionService {
         this.atenciones.set(lista);
         this.origenDatos.set('API');
         this.guardarEnCache(lista);
+        this.error.set(null);
         this.cargando.set(false);
         this.cargarReportesPendientes().subscribe();
       }),
       catchError((err: HttpErrorResponse) => {
-        // En caso de que el backend no esté disponible, conservamos la caché local
-        const listaFallback = this.cargarCacheInicial();
+        const backendNoDisponible = this.backendNoDisponible(err);
+        const listaFallback = backendNoDisponible ? this.cargarCacheInicial() : [];
         this.atenciones.set(listaFallback);
-        this.origenDatos.set('LOCAL');
+        this.origenDatos.set(backendNoDisponible ? 'LOCAL' : 'API');
         this.cargando.set(false);
         this.cargarReportesPendientes().subscribe();
         this.error.set(
-          err.status === 0
-            ? 'Servidor Spring Boot fuera de línea. Operando en Modo Demo Local.'
-            : `Error al consultar atenciones (${err.status}): ${err.statusText}`
+          backendNoDisponible
+            ? `Servidor Spring Boot no disponible (HTTP ${err.status || 'sin respuesta'}). Las acciones locales no generan notificaciones.`
+            : `Error al consultar atenciones (HTTP ${err.status}): ${err.statusText}`
         );
         return of(listaFallback);
       })
@@ -227,10 +228,15 @@ export class AtencionService {
       map(dto => this.enriquecerUna(dto)),
       tap(actualizada => {
         this.actualizarEnMemoria(actualizada);
+        this.error.set(null);
         this.reporteService.cargarReportes();
         this.reporteService.cargarAulasSugeridas();
       }),
-      catchError(() => {
+      catchError((error: HttpErrorResponse) => {
+        if (!this.backendNoDisponible(error)) {
+          return throwError(() => error);
+        }
+        this.error.set('Servidor no disponible. El cambio quedó solo en este navegador y no generó notificaciones.');
         const local = this.actualizarEstadoLocal(id, 'EN_ATENCION', payload.observaciones);
         return of(local);
       })
@@ -262,10 +268,15 @@ export class AtencionService {
       map(dto => this.enriquecerUna(dto)),
       tap(actualizada => {
         this.actualizarEnMemoria(actualizada);
+        this.error.set(null);
         this.reporteService.cargarReportes();
         this.reporteService.cargarAulasSugeridas();
       }),
-      catchError(() => {
+      catchError((error: HttpErrorResponse) => {
+        if (!this.backendNoDisponible(error)) {
+          return throwError(() => error);
+        }
+        this.error.set('Servidor no disponible. La resolución quedó solo en este navegador y no generó notificaciones.');
         const local = this.actualizarEstadoLocal(id, 'RESUELTO', obsCompletas);
         return of(local);
       })
@@ -296,8 +307,13 @@ export class AtencionService {
         this.atenciones.update(items => [creada, ...items]);
         this.reportesPendientes.update(items => items.filter(r => r.id !== payload.reporteId));
         this.guardarEnCache(this.atenciones());
+        this.error.set(null);
       }),
-      catchError(() => {
+      catchError((error: HttpErrorResponse) => {
+        if (!this.backendNoDisponible(error)) {
+          return throwError(() => error);
+        }
+        this.error.set('Servidor no disponible. La orden quedó solo en este navegador y no se sincronizó con el reporte.');
         const nuevoId = this.atenciones().length > 0
           ? Math.max(...this.atenciones().map(a => a.id)) + 1
           : 1;
@@ -379,6 +395,10 @@ export class AtencionService {
         // Manejo silencioso en caso de almacenamiento restringido
       }
     }
+  }
+
+  private backendNoDisponible(error: HttpErrorResponse): boolean {
+    return error.status === 0 || error.status === 502 || error.status === 504;
   }
 
   private cargarCacheInicial(): Atencion[] {

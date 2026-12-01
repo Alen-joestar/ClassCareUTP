@@ -7,6 +7,16 @@
   flex-direction: column;
 }
 
+.sync-error-banner {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #FCD34D;
+  border-radius: 8px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 0.85rem;
+}
+
 // Bloque Hero Marino Institucional (Sin pestaña superior)
 .hero-banner {
   background-color: var(--hero-bg);
