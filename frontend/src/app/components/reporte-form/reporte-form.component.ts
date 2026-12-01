@@ -80,6 +80,11 @@ export class ReporteFormComponent {
   readonly reporteEditandoId = signal<number | null>(null);
   readonly modoEdicion = computed(() => this.reporteEditandoId() !== null);
 
+  // Evidencia fotográfica opcional comprimida en cliente (Data URL Base64)
+  readonly evidenciaImagen = signal<string | null>(null);
+  readonly nombreArchivoImagen = signal<string | null>(null);
+  readonly procesandoImagen = signal<boolean>(false);
+
   // Aulas sugeridas sincronizadas con GET /api/aulas desde ReporteService
   readonly aulasSugeridas = this.reporteService.aulasSugeridas;
 
@@ -190,6 +195,8 @@ export class ReporteFormComponent {
       prioridad: reporte.prioridad,
       descripcion: reporte.descripcion
     });
+    this.evidenciaImagen.set(reporte.evidenciaImagen ?? null);
+    this.nombreArchivoImagen.set(reporte.evidenciaImagen ? 'Evidencia adjunta del expediente' : null);
     this.reporteForm.updateValueAndValidity();
   }
 
@@ -277,6 +284,82 @@ export class ReporteFormComponent {
       prioridad: 'ALTA',
       descripcion: ''
     });
+    this.evidenciaImagen.set(null);
+    this.nombreArchivoImagen.set(null);
+  }
+
+  onImagenSeleccionada(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const archivo = input?.files?.[0];
+    if (!archivo) {
+      return;
+    }
+
+    if (!archivo.type.startsWith('image/')) {
+      this.snackBar.open('Selecciona un archivo de imagen válido (.jpg, .png o .webp).', 'Cerrar', {
+        duration: 3500,
+        horizontalPosition: 'end',
+        verticalPosition: 'bottom'
+      });
+      return;
+    }
+
+    this.procesandoImagen.set(true);
+    this.nombreArchivoImagen.set(archivo.name);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const resultado = reader.result as string;
+      this.comprimirImagenEnCanvas(resultado, dataUrl => {
+        this.evidenciaImagen.set(dataUrl);
+        this.procesandoImagen.set(false);
+      });
+    };
+    reader.onerror = () => {
+      this.procesandoImagen.set(false);
+      this.snackBar.open('No se pudo procesar la imagen seleccionada.', 'Cerrar', {
+        duration: 3500
+      });
+    };
+    reader.readAsDataURL(archivo);
+  }
+
+  quitarEvidenciaImagen(): void {
+    this.evidenciaImagen.set(null);
+    this.nombreArchivoImagen.set(null);
+  }
+
+  private comprimirImagenEnCanvas(srcDataUrl: string, callback: (comprimida: string) => void): void {
+    if (typeof Image === 'undefined' || typeof document === 'undefined') {
+      callback(srcDataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const maxAncho = 840;
+      const maxAlto = 640;
+      let ancho = img.width;
+      let alto = img.height;
+
+      if (ancho > maxAncho || alto > maxAlto) {
+        const escala = Math.min(maxAncho / ancho, maxAlto / alto);
+        ancho = Math.round(ancho * escala);
+        alto = Math.round(alto * escala);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = ancho;
+      canvas.height = alto;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        callback(srcDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, ancho, alto);
+      callback(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => callback(srcDataUrl);
+    img.src = srcDataUrl;
   }
 
   onSubmit(): void {
@@ -308,7 +391,8 @@ export class ReporteFormComponent {
         .actualizarDetallesReporte(idEdicion, {
           tipoProblema: raw.tipoProblema,
           prioridad: raw.prioridad,
-          descripcion: raw.descripcion
+          descripcion: raw.descripcion,
+          evidenciaImagen: this.evidenciaImagen()
         })
         .subscribe({
           next: actualizado => {
@@ -334,7 +418,12 @@ export class ReporteFormComponent {
     }
 
     // Modo Creación: POST /api/reportes
-    this.reporteService.crearReporte(this.reporteForm.getRawValue()).subscribe({
+    this.reporteService
+      .crearReporte({
+        ...this.reporteForm.getRawValue(),
+        evidenciaImagen: this.evidenciaImagen()
+      })
+      .subscribe({
       next: creado => {
         const numOrden = String(creado.id).padStart(2, '0');
         this.snackBar

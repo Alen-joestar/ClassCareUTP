@@ -13,6 +13,7 @@ public class ActualizarReporteDTO {
     private TipoProblema tipoProblema;
     private Prioridad prioridad;
     private EstadoReporte estado;
+    private String evidenciaImagen;
 
     public ActualizarReporteDTO() {
     }
@@ -54,5 +55,13 @@ public class ActualizarReporteDTO {
 
     public void setEstado(EstadoReporte estado) {
         this.estado = estado;
+    }
+
+    public String getEvidenciaImagen() {
+        return evidenciaImagen;
+    }
+
+    public void setEvidenciaImagen(String evidenciaImagen) {
+        this.evidenciaImagen = evidenciaImagen;
     }
 }

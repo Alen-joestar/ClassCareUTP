@@ -5,7 +5,7 @@
     <div class="hero-copy">
       <h2 class="hero-title">Reportes de Inspección de Aulas</h2>
       <p class="hero-subtitle">
-        Supervisión operativa en tiempo real de averías y mantenimiento en aulas y laboratorios. Haz clic en cualquier indicador para filtrar por estado.
+        Supervisión operativa en tiempo real de averías y mantenimiento en aulas y laboratorios del campus.
       </p>
     </div>
 
@@ -13,7 +13,7 @@
       <button
         type="button"
         class="kpi-tile"
-        [class.active-kpi]="selectedEstado() === ''"
+        [class.active-kpi]="selectedEstado() === '' && !ocultarResueltos()"
         (click)="filterByEstado('')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalIncidencias()) }}</span>
@@ -60,20 +60,58 @@
     </div>
   </header>
 
-  <!-- Barra de Filtros Tonal M3 (4 elementos principales: Búsqueda, Filtros, Restablecer, Nuevo Reporte) -->
+  <!-- Mejora 3: Barra Analítica de Distribución por Categoría y Tasa de Resolución (%) — Exclusiva para Técnicos y Administradores -->
+  @if (authService.puedeActualizarReportes()) {
+    <section class="analytics-strip" aria-label="Indicadores analíticos por categoría y tasa de resolución">
+      <div class="analytics-rate-box">
+        <div class="rate-top-row">
+          <span class="rate-label">EFICIENCIA DE RESOLUCIÓN</span>
+          <strong class="rate-val">{{ tasaResolucion() }}%</strong>
+        </div>
+        <div class="rate-progress-track" aria-hidden="true">
+          <div class="rate-progress-fill" [style.width.%]="tasaResolucion()"></div>
+        </div>
+        <span class="rate-sub">{{ totalResueltos() }} de {{ totalIncidencias() }} ambientes liberados</span>
+      </div>
+
+      <div class="analytics-cats-grid">
+        @for (cat of resumenCategorias(); track cat.tipo) {
+          <button
+            type="button"
+            class="cat-metric-chip"
+            [class.is-active]="selectedCategoria() === cat.tipo"
+            (click)="toggleCategoriaRapida(cat.tipo)"
+            [attr.title]="'Filtrar por categoría ' + cat.label">
+            <div class="cat-metric-head">
+              <span class="cat-metric-name">
+                <mat-icon>{{ cat.icono }}</mat-icon>
+                <span>{{ cat.label }}</span>
+              </span>
+              <strong class="cat-metric-count">{{ formatCount(cat.cantidad) }}</strong>
+            </div>
+            <div class="cat-mini-bar" aria-hidden="true">
+              <div class="cat-mini-fill" [style.width.%]="cat.porcentaje"></div>
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Barra de Filtros Tonal M3 Simplificada -->
   <div class="filter-bar">
     <div class="m3-input-box">
       <mat-icon class="filter-icon">search</mat-icon>
       <input
         type="search"
-        placeholder="Buscar por código de aula (A-101, LAB-302) o avería..."
+        placeholder="Buscar por código de aula (A-101, LAB-302), autor o avería..."
         [ngModel]="searchQuery()"
         (ngModelChange)="onSearchChange($event)"
         aria-label="Buscar por código de aula o descripción"
       />
     </div>
 
-    <!-- Botón único de Filtros con Menú Desplegable -->
+    <!-- Botón único de Filtros con Menú Desplegable (Incluye Mis Reportes, Archivo de Resueltos y Restablecer) -->
     <div class="filter-dropdown-wrapper">
       <button
         type="button"
@@ -96,6 +134,36 @@
             <button type="button" class="popover-close-btn" (click)="cerrarMenuFiltros()" aria-label="Cerrar filtros">
               <mat-icon>close</mat-icon>
             </button>
+          </div>
+
+          @if (authService.autenticado()) {
+            <div class="filter-popover__field">
+              <label for="autoriaSelect">Autoría del Reporte</label>
+              <div class="m3-select-box">
+                <mat-icon class="filter-icon">person_search</mat-icon>
+                <select
+                  id="autoriaSelect"
+                  [ngModel]="soloMisReportes()"
+                  (ngModelChange)="onAutoriaChange($event)">
+                  <option [ngValue]="false">Todos los reportes del campus</option>
+                  <option [ngValue]="true">Solo mis reportes registrados</option>
+                </select>
+              </div>
+            </div>
+          }
+
+          <div class="filter-popover__field">
+            <label for="vigenciaSelect">Manejo de Reportes Resueltos</label>
+            <div class="m3-select-box">
+              <mat-icon class="filter-icon">inventory_2</mat-icon>
+              <select
+                id="vigenciaSelect"
+                [ngModel]="ocultarResueltos()"
+                (ngModelChange)="onOcultarResueltosChange($event)">
+                <option [ngValue]="true">Ocultar resueltos (Solo casos activos)</option>
+                <option [ngValue]="false">Mostrar todos (Incluir archivo resueltos)</option>
+              </select>
+            </div>
           </div>
 
           <div class="filter-popover__field">
@@ -147,42 +215,60 @@
             </div>
           </div>
 
-          <div class="filter-popover__footer">
+          <div class="filter-popover__footer filter-popover__footer--split">
+            <button type="button" class="popover-reset-btn" (click)="resetFilters()">
+              <mat-icon>restart_alt</mat-icon>
+              <span>Restablecer</span>
+            </button>
             <button type="button" class="popover-done-btn" (click)="cerrarMenuFiltros()">
               <mat-icon>check</mat-icon>
-              <span>Aplicar y cerrar</span>
+              <span>Aplicar</span>
             </button>
           </div>
         </div>
       }
     </div>
 
-    @if (authService.autenticado()) {
-      <button
-        type="button"
-        class="m3-btn-filter"
-        [class.has-active]="soloMisReportes()"
-        (click)="toggleMisReportes()"
-        title="Filtrar únicamente los reportes enviados con mi cuenta">
-        <mat-icon>person_search</mat-icon>
-        <span>Mis Reportes</span>
+    @if (hayFiltrosActivos()) {
+      <button type="button" class="m3-btn-reset" (click)="resetFilters()" title="Limpiar búsqueda y filtros aplicados">
+        <mat-icon>filter_alt_off</mat-icon>
+        <span>Limpiar filtros</span>
       </button>
     }
 
-    <button
-      type="button"
-      class="m3-btn-reset"
-      [disabled]="filteredReportes().length === 0"
-      (click)="exportarReportesCsv()"
-      title="Descargar listado filtrado en formato CSV (Excel)">
-      <mat-icon>download</mat-icon>
-      <span>Exportar CSV</span>
-    </button>
+    <!-- Herramientas Ejecutivas (Tabla y Exportar CSV) — Exclusivas para Técnicos y Administradores -->
+    @if (authService.puedeActualizarReportes()) {
+      <button
+        type="button"
+        class="m3-btn-reset"
+        [disabled]="filteredReportes().length === 0"
+        (click)="exportarReportesCsv()"
+        title="Descargar listado filtrado en formato CSV (Excel)">
+        <mat-icon>download</mat-icon>
+        <span>Exportar CSV</span>
+      </button>
 
-    <button type="button" class="m3-btn-reset" (click)="resetFilters()">
-      <mat-icon>restart_alt</mat-icon>
-      <span>Restablecer</span>
-    </button>
+      <div class="view-mode-switch" role="group" aria-label="Cambiar modo de visualización">
+        <button
+          type="button"
+          class="view-mode-btn"
+          [class.active]="vistaEfectiva() === 'cards'"
+          (click)="cambiarModoVista('cards')"
+          title="Vista de tarjetas tipo expediente">
+          <mat-icon>grid_view</mat-icon>
+          <span>Tarjetas</span>
+        </button>
+        <button
+          type="button"
+          class="view-mode-btn"
+          [class.active]="vistaEfectiva() === 'table'"
+          (click)="cambiarModoVista('table')"
+          title="Vista de tabla ejecutiva compacta">
+          <mat-icon>table_rows</mat-icon>
+          <span>Tabla</span>
+        </button>
+      </div>
+    }
 
     <a routerLink="/reportes/nuevo" class="m3-btn-new">
       <mat-icon>note_add</mat-icon>
@@ -190,100 +276,294 @@
     </a>
   </div>
 
-  <!-- Cuadrícula de Expedientes (Folder Tab + Solapa Sólida Semántica) -->
-  <section class="cards-grid" aria-live="polite">
-    @for (reporte of filteredReportes(); track reporte.id) {
-      <article class="inspection-card" [attr.data-estado]="reporte.estado">
+  <!-- Cinta de Estado del Tablero Activo vs. Archivo de Resueltos -->
+  <div class="board-scope-bar">
+    @if (ocultarResueltos() && selectedEstado() === '') {
+      <span class="scope-info">
+        <mat-icon>bolt</mat-icon>
+        <span>Mostrando <strong>incidencias activas</strong> (Pendientes y En Atención) &bull; {{ totalResueltos() }} reportes resueltos archivados</span>
+      </span>
+      @if (totalResueltos() > 0) {
+        <button type="button" class="scope-switch-link" (click)="mostrarHistorialResueltos()">
+          <mat-icon>inventory_2</mat-icon>
+          <span>Ver archivo de resueltos ({{ totalResueltos() }})</span>
+        </button>
+      }
+    } @else if (selectedEstado() === 'RESUELTO') {
+      <span class="scope-info">
+        <mat-icon>inventory_2</mat-icon>
+        <span>Consultando <strong>archivo histórico de reportes resueltos</strong> ({{ filteredReportes().length }})</span>
+      </span>
+      <button type="button" class="scope-switch-link" (click)="mostrarSoloActivos()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Volver a incidencias activas</span>
+      </button>
+    } @else {
+      <span class="scope-info">
+        <mat-icon>folder_open</mat-icon>
+        <span>Mostrando <strong>todos los reportes</strong> ({{ filteredReportes().length }} encontrados)</span>
+      </span>
+      <button type="button" class="scope-switch-link" (click)="mostrarSoloActivos()">
+        <mat-icon>visibility_off</mat-icon>
+        <span>Ocultar resueltos</span>
+      </button>
+    }
+  </div>
 
-        <!-- Solapa Superior Sólida Semántica (Folder Tab) -->
-        <div class="folder-tab-row">
-          <span class="folder-tab">
-            <span>{{ getEstadoLabel(reporte.estado) }}</span>
-            <span class="step-dots" aria-hidden="true">
-              <span class="step-pip on"></span>
-              <span class="step-pip" [class.on]="getPasoEstado(reporte.estado) >= 2"></span>
-              <span class="step-pip" [class.on]="getPasoEstado(reporte.estado) >= 3"></span>
+  <!-- Cuadrícula de Expedientes (Folder Tab + Solapa Sólida Semántica) o Tabla Ejecutiva Compacta -->
+  @if (vistaEfectiva() === 'cards') {
+    <section class="cards-grid" aria-live="polite">
+      @for (reporte of paginatedReportes(); track reporte.id) {
+        <article class="inspection-card" [attr.data-estado]="reporte.estado">
+
+          <!-- Solapa Superior Sólida Semántica (Folder Tab) -->
+          <div class="folder-tab-row">
+            <span class="folder-tab">
+              <span>{{ getEstadoLabel(reporte.estado) }}</span>
+              <span class="step-dots" aria-hidden="true">
+                <span class="step-pip on"></span>
+                <span class="step-pip" [class.on]="getPasoEstado(reporte.estado) >= 2"></span>
+                <span class="step-pip" [class.on]="getPasoEstado(reporte.estado) >= 3"></span>
+              </span>
             </span>
-          </span>
-          <span class="folder-stage-tag">ETAPA {{ getPasoEstado(reporte.estado) }}/3</span>
-        </div>
+            <span class="folder-stage-tag">ETAPA {{ getPasoEstado(reporte.estado) }}/3</span>
+          </div>
 
-        <!-- Cuerpo del Expediente -->
-        <div class="card-surface">
-          <div>
-            <!-- Cabecera Tonal con Placa de Aula -->
-            <div class="card-header">
-              <div class="room-identity">
-                <span class="room-plaque">{{ reporte.aulaId }}</span>
-                <div>
-                  <span class="room-category-title">
-                    <mat-icon>{{ getCategoriaIcon(reporte.tipoProblema) }}</mat-icon>
-                    <span>{{ getCategoriaLabel(reporte.tipoProblema) }}</span>
+          <!-- Cuerpo del Expediente -->
+          <div class="card-surface">
+            <div>
+              <!-- Cabecera Tonal con Placa de Aula -->
+              <div class="card-header">
+                <div class="room-identity">
+                  <span class="room-plaque">{{ reporte.aulaId }}</span>
+                  <div>
+                    <span class="room-category-title">
+                      <mat-icon>{{ getCategoriaIcon(reporte.tipoProblema) }}</mat-icon>
+                      <span>{{ getCategoriaLabel(reporte.tipoProblema) }}</span>
+                    </span>
+                    <span class="room-location">{{ reporte.aulaUbicacion || 'Pabellón Central • Campus UTP' }}</span>
+                  </div>
+                </div>
+
+                <span class="ticket-id-tag">#{{ formatCount(reporte.id) }}</span>
+              </div>
+
+              <!-- Cuerpo y Franja Unificada Condición + Prioridad + SLA -->
+              <div class="card-body">
+                <p class="card-desc">{{ reporte.descripcion }}</p>
+
+                <!-- Mejora 5 + Evidencia: Fila de SLA y Sello de Evidencia Fotográfica -->
+                <div class="card-badges-row">
+                  <span class="sla-badge" [attr.data-sla]="getSlaNivel(reporte.prioridad, reporte.estado)">
+                    <mat-icon>{{ getSlaNivel(reporte.prioridad, reporte.estado) === 'critico' ? 'priority_high' : (reporte.estado === 'RESUELTO' ? 'verified' : 'schedule') }}</mat-icon>
+                    <span>{{ getSlaEtiqueta(reporte.prioridad, reporte.estado) }}</span>
                   </span>
-                  <span class="room-location">{{ reporte.aulaUbicacion || 'Pabellón Central • Campus UTP' }}</span>
+
+                  @if (reporte.evidenciaImagen) {
+                    <span class="evidence-badge" title="Este reporte cuenta con evidencia fotográfica adjunta">
+                      <mat-icon>photo_camera</mat-icon>
+                      <span>Con evidencia</span>
+                    </span>
+                  }
+                </div>
+
+                <div class="c2-unified-condition">
+                  <span class="condition-left">
+                    <mat-icon>engineering</mat-icon>
+                    <span>{{ getImpactoAula(reporte.prioridad, reporte.estado) }}</span>
+                  </span>
+                  <span class="condition-prio" [attr.data-prio]="reporte.prioridad">
+                    {{ getPrioridadLabel(reporte.prioridad) }}
+                  </span>
                 </div>
               </div>
-
-              <span class="ticket-id-tag">#{{ formatCount(reporte.id) }}</span>
             </div>
 
-            <!-- Cuerpo y Franja Unificada Condición + Prioridad -->
-            <div class="card-body">
-              <p class="card-desc">{{ reporte.descripcion }}</p>
-
-              <div class="c2-unified-condition">
-                <span class="condition-left">
-                  <mat-icon>engineering</mat-icon>
-                  <span>{{ getImpactoAula(reporte.prioridad, reporte.estado) }}</span>
-                </span>
-                <span class="condition-prio" [attr.data-prio]="reporte.prioridad">
-                  {{ getPrioridadLabel(reporte.prioridad) }}
+            <!-- Pie Tonal -->
+            <div class="card-footer">
+              <div class="ticket-meta-stack">
+                <time class="ticket-date" [attr.datetime]="reporte.fechaRegistro">
+                  REGISTRO: {{ reporte.fechaRegistro | date:'dd MMM yyyy' }}
+                </time>
+                <span class="ticket-author">
+                  Por: {{ reporte.reportadoPor || 'Comunidad Académica UTP' }}
                 </span>
               </div>
+
+              <a [routerLink]="['/reportes', reporte.id]" class="m3-btn-inspect">
+                <span>Abrir reporte</span>
+                <mat-icon>arrow_forward</mat-icon>
+              </a>
             </div>
           </div>
-
-          <!-- Pie Tonal -->
-          <div class="card-footer">
-            <div class="ticket-meta-stack">
-              <time class="ticket-date" [attr.datetime]="reporte.fechaRegistro">
-                REGISTRO: {{ reporte.fechaRegistro | date:'dd MMM yyyy' }}
-              </time>
-              <span class="ticket-author">
-                Por: {{ reporte.reportadoPor || 'Comunidad Académica UTP' }}
-              </span>
-            </div>
-
-            <a [routerLink]="['/reportes', reporte.id]" class="m3-btn-inspect">
-              <span>Abrir reporte</span>
-              <mat-icon>arrow_forward</mat-icon>
-            </a>
+        </article>
+      } @empty {
+        @if (cargando()) {
+          <div class="empty-state-box">
+            <mat-icon class="empty-icon">sync</mat-icon>
+            <h3 class="empty-title">Sincronizando reportes del campus...</h3>
+            <p class="empty-desc">
+              Consultando incidencias registradas en el servidor central.
+            </p>
           </div>
-        </div>
-      </article>
-    } @empty {
-      @if (cargando()) {
-        <div class="empty-state-box">
-          <mat-icon class="empty-icon">sync</mat-icon>
-          <h3 class="empty-title">Sincronizando reportes del campus...</h3>
-          <p class="empty-desc">
-            Consultando incidencias registradas en el servidor central.
-          </p>
+        } @else {
+          <div class="empty-state-box">
+            <mat-icon class="empty-icon">check_circle_outline</mat-icon>
+            <h3 class="empty-title">No hay reportes activos con estos filtros</h3>
+            <p class="empty-desc">
+              @if (ocultarResueltos() && totalResueltos() > 0) {
+                Todas las incidencias pendientes fueron atendidas o están archivadas en el historial de resueltos ({{ totalResueltos() }}).
+              } @else {
+                No existen reportes registrados que coincidan con los filtros seleccionados.
+              }
+            </p>
+            <div class="empty-actions-row">
+              @if (ocultarResueltos() && totalResueltos() > 0) {
+                <button type="button" class="m3-btn-inspect" (click)="mostrarHistorialResueltos()">
+                  <mat-icon>inventory_2</mat-icon>
+                  <span>Ver reportes resueltos ({{ totalResueltos() }})</span>
+                </button>
+              } @else {
+                <button type="button" class="m3-btn-inspect" (click)="resetFilters()">
+                  <mat-icon>refresh</mat-icon>
+                  <span>Restablecer vista</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+  } @else {
+    <section class="executive-table-card" aria-live="polite">
+      @if (paginatedReportes().length > 0) {
+        <div class="executive-table-scroll">
+          <table class="executive-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ambiente</th>
+                <th>Categoría</th>
+                <th>Diagnóstico Técnico</th>
+                <th>SLA y Prioridad</th>
+                <th>Reportado por</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rep of paginatedReportes(); track rep.id) {
+                <tr>
+                  <td class="td-id">#{{ formatCount(rep.id) }}</td>
+                  <td>
+                    <div class="td-room-cell">
+                      <span class="room-plaque room-plaque--sm">{{ rep.aulaId }}</span>
+                      <span class="td-room-loc">{{ rep.aulaUbicacion || 'Campus UTP' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="td-cat-badge">
+                      <mat-icon>{{ getCategoriaIcon(rep.tipoProblema) }}</mat-icon>
+                      <span>{{ getCategoriaLabel(rep.tipoProblema) }}</span>
+                    </span>
+                  </td>
+                  <td class="td-desc-cell">
+                    <p class="td-desc-text">{{ rep.descripcion }}</p>
+                    @if (rep.evidenciaImagen) {
+                      <span class="evidence-badge evidence-badge--inline">
+                        <mat-icon>photo_camera</mat-icon>
+                        <span>Con evidencia</span>
+                      </span>
+                    }
+                  </td>
+                  <td>
+                    <div class="td-sla-stack">
+                      <span class="sla-badge" [attr.data-sla]="getSlaNivel(rep.prioridad, rep.estado)">
+                        {{ getSlaEtiqueta(rep.prioridad, rep.estado) }}
+                      </span>
+                      <span class="td-prio-sub" [attr.data-prio]="rep.prioridad">
+                        {{ getPrioridadLabel(rep.prioridad) }}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="td-author-stack">
+                      <strong>{{ rep.reportadoPor || 'Comunidad Académica UTP' }}</strong>
+                      <span>{{ rep.fechaRegistro | date:'dd MMM yyyy' }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="td-status-pill" [attr.data-estado]="rep.estado">
+                      {{ getEstadoLabel(rep.estado) }}
+                    </span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/reportes', rep.id]" class="m3-btn-inspect">
+                      <span>Abrir</span>
+                      <mat-icon>arrow_forward</mat-icon>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
         </div>
       } @else {
         <div class="empty-state-box">
           <mat-icon class="empty-icon">search_off</mat-icon>
           <h3 class="empty-title">No se encontraron reportes</h3>
-          <p class="empty-desc">
-            No existen reportes registrados que coincidan con los filtros seleccionados.
-          </p>
+          <p class="empty-desc">No existen reportes registrados que coincidan con los filtros seleccionados.</p>
           <button type="button" class="m3-btn-inspect" (click)="resetFilters()">
             <mat-icon>refresh</mat-icon>
-            <span>Mostrar todos los reportes</span>
+            <span>Restablecer vista</span>
           </button>
         </div>
       }
-    }
-  </section>
+    </section>
+  }
+
+  <!-- Barra de Paginación Homologada con Aulas (Evita páginas infinitas con 100+ reportes) -->
+  @if (filteredReportes().length > 0) {
+    <nav class="pagination" aria-label="Paginación del tablero de reportes">
+      <p class="pagination__summary">
+        Mostrando {{ primerResultado() }}–{{ ultimoResultado() }} de {{ filteredReportes().length }} reportes
+      </p>
+
+      @if (totalPaginas() > 1) {
+        <div class="pagination__controls">
+          <button
+            type="button"
+            class="pagination__button pagination__step"
+            [disabled]="paginaActualVisible() === 1"
+            (click)="irPagina(paginaActualVisible() - 1)"
+            aria-label="Página anterior">
+            <mat-icon>chevron_left</mat-icon>
+            <span>Anterior</span>
+          </button>
+
+          @for (pagina of paginasVisibles(); track pagina) {
+            <button
+              type="button"
+              class="pagination__button"
+              [class.pagination__button--active]="pagina === paginaActualVisible()"
+              [attr.aria-current]="pagina === paginaActualVisible() ? 'page' : null"
+              (click)="irPagina(pagina)">
+              {{ pagina }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="pagination__button pagination__step"
+            [disabled]="paginaActualVisible() === totalPaginas()"
+            (click)="irPagina(paginaActualVisible() + 1)"
+            aria-label="Página siguiente">
+            <span>Siguiente</span>
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      }
+    </nav>
+  }
 
 </section>

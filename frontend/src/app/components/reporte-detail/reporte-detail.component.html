@@ -73,6 +73,12 @@
         <div class="print-text-box">
           {{ item.descripcion }}
         </div>
+        @if (item.evidenciaImagen) {
+          <div class="print-evidence-box">
+            <span class="print-evidence-caption">ANEXO FOTOGRÁFICO DE LA INCIDENCIA:</span>
+            <img [src]="item.evidenciaImagen" alt="Evidencia fotográfica del reporte" class="print-evidence-img" />
+          </div>
+        }
       </section>
 
       <section class="print-section">
@@ -210,11 +216,58 @@
 
         <!-- Cuerpo de 2 Columnas -->
         <div class="detail-body">
-          <section>
+          <section class="detail-left-col">
             <h3 class="section-heading">Diagnóstico del Reporte</h3>
             <p class="diagnostic-box">
               {{ item.descripcion }}
             </p>
+
+            <!-- Mejora 4: Anexar Nota Rápida de Seguimiento / Inspección (Para Técnicos y Admin en reportes abiertos) -->
+            @if (authService.puedeActualizarReportes() && item.estado !== 'RESUELTO') {
+              <div class="quick-note-box">
+                <label for="notaSeguimientoInput" class="quick-note-label">
+                  <mat-icon>add_comment</mat-icon>
+                  <span>Anexar nota rápida de inspección o seguimiento al expediente</span>
+                </label>
+                <div class="quick-note-row">
+                  <input
+                    id="notaSeguimientoInput"
+                    type="text"
+                    placeholder="Ej.: Se verificó conector HDMI en podio; requiere reemplazo de cable..."
+                    [ngModel]="notaSeguimiento()"
+                    (ngModelChange)="notaSeguimiento.set($event)"
+                    (keyup.enter)="registrarNotaSeguimiento()"
+                  />
+                  <button
+                    type="button"
+                    class="btn-add-note"
+                    [disabled]="notaSeguimiento().trim().length < 4 || guardandoNota()"
+                    (click)="registrarNotaSeguimiento()">
+                    <mat-icon>send</mat-icon>
+                    <span>{{ guardandoNota() ? 'Guardando...' : 'Anexar' }}</span>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Visor de Evidencia Fotográfica Adjunta (Opcional) -->
+            @if (item.evidenciaImagen) {
+              <div class="detail-evidence-card">
+                <div class="evidence-card-head">
+                  <span class="evidence-title">
+                    <mat-icon>photo_camera</mat-icon>
+                    <span>Evidencia Fotográfica Registrada</span>
+                  </span>
+                  <button type="button" class="btn-zoom-evidence" (click)="abrirVisorImagen()">
+                    <mat-icon>zoom_in</mat-icon>
+                    <span>Ampliar imagen</span>
+                  </button>
+                </div>
+                <div class="evidence-img-frame" (click)="abrirVisorImagen()">
+                  <img [src]="item.evidenciaImagen" alt="Evidencia fotográfica del reporte" />
+                </div>
+              </div>
+            }
           </section>
 
           <section>
@@ -227,6 +280,17 @@
               </span>
               <span class="condition-prio" [attr.data-prio]="item.prioridad">
                 {{ getPrioridadLabel(item.prioridad) }}
+              </span>
+            </div>
+
+            <!-- Mejora 5: Indicador SLA en Detalle -->
+            <div class="c2-unified-condition condition-box-spaced">
+              <span class="condition-left">
+                <mat-icon>timer</mat-icon>
+                <span>Compromiso SLA</span>
+              </span>
+              <span class="condition-prio" [attr.data-prio]="item.prioridad">
+                {{ getSlaDetalle(item.prioridad, item.estado) }}
               </span>
             </div>
 
@@ -356,6 +420,23 @@
         </footer>
       </article>
     </div>
+
+    <!-- Modal / Lightbox para Ampliar Evidencia Fotográfica -->
+    @if (visorImagenAbierto() && item.evidenciaImagen) {
+      <div class="evidence-lightbox-backdrop" (click)="cerrarVisorImagen()">
+        <div class="evidence-lightbox-card" (click)="$event.stopPropagation()">
+          <header class="lightbox-head">
+            <strong>Evidencia Fotográfica &bull; Reporte #{{ formatCount(item.id) }} (Aula {{ item.aulaId }})</strong>
+            <button type="button" class="lightbox-close-btn" (click)="cerrarVisorImagen()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </header>
+          <div class="lightbox-body">
+            <img [src]="item.evidenciaImagen" alt="Evidencia fotográfica ampliada" />
+          </div>
+        </div>
+      </div>
+    }
   } @else {
     <!-- Reporte No Encontrado -->
     <div class="not-found-box" role="alert">

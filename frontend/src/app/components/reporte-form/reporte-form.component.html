@@ -200,6 +200,53 @@
             }
           </div>
 
+          <!-- 5. Evidencia Fotográfica Opcional de la Avería -->
+          <div class="field-group">
+            <div class="label-row">
+              <label for="evidenciaFileInput" class="field-label">5. Evidencia Fotográfica de la Avería (Opcional)</label>
+              <span class="quick-pick-caption">Formatos JPG, PNG o WebP &bull; Optimización automática</span>
+            </div>
+
+            @if (!evidenciaImagen()) {
+              <label for="evidenciaFileInput" class="photo-dropzone">
+                <input
+                  id="evidenciaFileInput"
+                  type="file"
+                  accept="image/*"
+                  class="sr-only-file"
+                  (change)="onImagenSeleccionada($event)"
+                />
+                <div class="dropzone-icon-box">
+                  <mat-icon>{{ procesandoImagen() ? 'hourglass_top' : 'add_a_photo' }}</mat-icon>
+                </div>
+                <div class="dropzone-copy">
+                  <strong>{{ procesandoImagen() ? 'Optimizando imagen...' : 'Adjuntar fotografía del equipo o ambiente' }}</strong>
+                  <span>Haz clic para seleccionar una imagen desde tu dispositivo (Opcional)</span>
+                </div>
+              </label>
+            } @else {
+              <div class="photo-attached-card">
+                <img
+                  [src]="evidenciaImagen()"
+                  alt="Vista previa de la evidencia fotográfica adjunta"
+                  class="photo-attached-thumb"
+                />
+                <div class="photo-attached-info">
+                  <strong>{{ nombreArchivoImagen() || 'Evidencia fotográfica lista' }}</strong>
+                  <span>Se guardará junto con el expediente en la base de datos y en el acta técnica.</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-remove-photo"
+                  (click)="quitarEvidenciaImagen()"
+                  title="Quitar imagen adjunta">
+                  <mat-icon>delete_outline</mat-icon>
+                  <span>Quitar</span>
+                </button>
+              </div>
+            }
+          </div>
+
           <!-- Acciones del Formulario -->
           <div class="form-actions">
             <button type="button" class="m3-btn-secondary" (click)="limpiarFormulario()">
@@ -261,6 +308,16 @@
               <p class="card-desc">
                 {{ f.descripcion.value.trim() || 'La descripción técnica que escribas en el formulario se reflejará aquí en tiempo real...' }}
               </p>
+
+              @if (evidenciaImagen()) {
+                <div class="preview-photo-frame">
+                  <img [src]="evidenciaImagen()" alt="Evidencia en vista previa" />
+                  <span class="preview-photo-tag">
+                    <mat-icon>photo_camera</mat-icon>
+                    <span>Evidencia adjunta</span>
+                  </span>
+                </div>
+              }
 
               <div class="c2-unified-condition">
                 <span class="condition-left">

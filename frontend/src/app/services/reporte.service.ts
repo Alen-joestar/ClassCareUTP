@@ -255,11 +255,12 @@ export class ReporteService {
       tipoProblema: payload.tipoProblema,
       descripcion: payload.descripcion.trim(),
       prioridad: payload.prioridad,
-      reportadoPor: autorSesion
+      reportadoPor: autorSesion,
+      evidenciaImagen: payload.evidenciaImagen || null
     };
 
     return this.http.post<Reporte>(this.apiUrl, requestDto).pipe(
-      map(creado => this.normalizarReporte(creado, ubicacionCalculada, autorSesion)),
+      map(creado => this.normalizarReporte(creado, ubicacionCalculada, autorSesion, payload.evidenciaImagen)),
       tap(creadoRemoto => {
         this.backendConectadoState.set(true);
         this.reportesState.update(lista => [creadoRemoto, ...lista]);
@@ -283,7 +284,8 @@ export class ReporteService {
           estado: 'PENDIENTE',
           descripcion: payload.descripcion.trim(),
           fechaRegistro: new Date().toISOString(),
-          reportadoPor: autorSesion
+          reportadoPor: autorSesion,
+          evidenciaImagen: payload.evidenciaImagen || null
         };
         this.reportesState.update(lista => [nuevoReporteLocal, ...lista]);
         return of(nuevoReporteLocal);
@@ -349,23 +351,34 @@ export class ReporteService {
    */
   actualizarDetallesReporte(
     id: number,
-    cambios: { tipoProblema: TipoProblema; prioridad: Prioridad; descripcion: string }
+    cambios: {
+      tipoProblema: TipoProblema;
+      prioridad: Prioridad;
+      descripcion: string;
+      evidenciaImagen?: string | null;
+    }
   ): Observable<Reporte> {
     const actual = this.obtenerPorId(id);
     if (!actual) {
       return throwError(() => new Error(`No se encontró el reporte #${id}`));
     }
 
+    const imagenResuelta =
+      cambios.evidenciaImagen !== undefined ? cambios.evidenciaImagen : actual.evidenciaImagen;
+
     const requestDto: ActualizarReporteRequestDTO = {
       descripcion: cambios.descripcion.trim(),
       tipoProblema: cambios.tipoProblema,
       prioridad: cambios.prioridad,
-      estado: actual.estado
+      estado: actual.estado,
+      evidenciaImagen: imagenResuelta ?? ''
     };
 
     const ejecutarPut = () =>
       this.http.put<Reporte>(`${this.apiUrl}/${id}`, requestDto).pipe(
-        map(respuesta => this.normalizarReporte(respuesta, actual.aulaUbicacion)),
+        map(respuesta =>
+          this.normalizarReporte(respuesta, actual.aulaUbicacion, actual.reportadoPor, imagenResuelta)
+        ),
         tap(actualizado => {
           this.backendConectadoState.set(true);
           this.reportesState.update(lista =>
@@ -387,7 +400,8 @@ export class ReporteService {
           ...actual,
           tipoProblema: cambios.tipoProblema,
           prioridad: cambios.prioridad,
-          descripcion: cambios.descripcion.trim()
+          descripcion: cambios.descripcion.trim(),
+          evidenciaImagen: imagenResuelta
         };
         this.reportesState.update(lista =>
           lista.map(r => (r.id === id ? actualizadoLocal : r))
@@ -426,7 +440,12 @@ export class ReporteService {
     );
   }
 
-  private normalizarReporte(item: Reporte, ubicacionRespaldo?: string, autorRespaldo?: string): Reporte {
+  private normalizarReporte(
+    item: Reporte,
+    ubicacionRespaldo?: string,
+    autorRespaldo?: string,
+    imagenRespaldo?: string | null
+  ): Reporte {
     return {
       ...item,
       aulaId: (item.aulaId ?? '').trim().toUpperCase(),
@@ -434,7 +453,9 @@ export class ReporteService {
         item.aulaUbicacion ||
         ubicacionRespaldo ||
         this.deducirUbicacionDesdeCodigo(item.aulaId ?? ''),
-      reportadoPor: item.reportadoPor || autorRespaldo || 'Comunidad Académica UTP'
+      reportadoPor: item.reportadoPor || autorRespaldo || 'Comunidad Académica UTP',
+      evidenciaImagen:
+        item.evidenciaImagen !== undefined ? item.evidenciaImagen : (imagenRespaldo ?? null)
     };
   }
 

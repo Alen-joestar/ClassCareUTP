@@ -35,7 +35,7 @@ public class Reporte {
     @Column(name = "tipo_problema", nullable = false, length = 30)
     private TipoProblema tipoProblema;
 
-    @Column(name = "descripcion", nullable = false, length = 255)
+    @Column(name = "descripcion", nullable = false, length = 1000)
     private String descripcion;
 
     @Enumerated(EnumType.STRING)
@@ -51,6 +51,9 @@ public class Reporte {
 
     @Column(name = "reportado_por", length = 100)
     private String reportadoPor;
+
+    @Column(name = "evidencia_imagen", columnDefinition = "TEXT")
+    private String evidenciaImagen;
 
     public Reporte() {
     }
@@ -135,6 +138,14 @@ public class Reporte {
 
     public void setReportadoPor(String reportadoPor) {
         this.reportadoPor = reportadoPor;
+    }
+
+    public String getEvidenciaImagen() {
+        return evidenciaImagen;
+    }
+
+    public void setEvidenciaImagen(String evidenciaImagen) {
+        this.evidenciaImagen = evidenciaImagen;
     }
 
     @Override
