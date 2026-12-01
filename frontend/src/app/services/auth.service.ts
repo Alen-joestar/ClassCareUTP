@@ -148,9 +148,13 @@ export class AuthService {
 
   constructor() {
     const actual = this.sesionState();
-    if (actual && actual.origen === 'DEMO_JWT') {
-      const perfil = this.deducirPerfil(actual.username);
-      this.loginRapido(perfil).subscribe();
+    if (actual && (actual.origen === 'DEMO_JWT' || this.tokenEstaVencido(actual.token))) {
+      const perfil = this.deducirPerfilSiEsDemo(actual.username);
+      if (perfil) {
+        this.loginRapido(perfil).subscribe();
+      } else if (this.tokenEstaVencido(actual.token)) {
+        this.logout();
+      }
     }
     this.cargarTecnicos().subscribe();
   }
@@ -163,18 +167,25 @@ export class AuthService {
   }
 
   /**
-   * Si el usuario tenía un DEMO_JWT, obtiene el token real firmado por JwtTokenProvider.
+   * Si el usuario tenía un DEMO_JWT o un token JWT expirado, obtiene un token fresco firmado por JwtTokenProvider.
    */
   asegurarTokenReal(): Observable<SesionUsuario | null> {
     const actual = this.sesionState();
     if (!actual) {
       return of(null);
     }
-    if (actual.origen === 'BACKEND_JWT') {
+    if (actual.origen === 'BACKEND_JWT' && !this.tokenEstaVencido(actual.token)) {
       return of(actual);
     }
-    const perfil = this.deducirPerfil(actual.username);
-    return this.loginRapido(perfil);
+    const perfil = this.deducirPerfilSiEsDemo(actual.username);
+    if (perfil) {
+      return this.loginRapido(perfil);
+    }
+    if (this.tokenEstaVencido(actual.token)) {
+      this.logout();
+      return throwError(() => new Error('Tu sesión ha expirado. Por favor inicia sesión nuevamente en el portal.'));
+    }
+    return of(actual);
   }
 
   /**
@@ -350,6 +361,28 @@ export class AuthService {
     if (username === 'cmendoza') return 'cmendoza';
     if (username === 'atorres') return 'atorres';
     return 'tecnico';
+  }
+
+  private deducirPerfilSiEsDemo(username: string): PerfilDemo | null {
+    const normalizado = (username || '').trim().toLowerCase();
+    if (normalizado in CREDENCIALES_DEMO) {
+      return normalizado as PerfilDemo;
+    }
+    return null;
+  }
+
+  private tokenEstaVencido(token?: string | null): boolean {
+    if (!token) return true;
+    try {
+      const partes = token.split('.');
+      if (partes.length !== 3) return true;
+      const base64 = partes[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      if (!payload.exp) return false;
+      return payload.exp * 1000 <= Date.now() + 30000;
+    } catch {
+      return true;
+    }
   }
 
   private buscarCuentaLocal(username: string, password?: string): CuentaLocalDemo | undefined {

@@ -216,9 +216,13 @@ export class AtencionService {
         this.reporteService.cargarReportes();
         this.reporteService.cargarAulasSugeridas();
       }),
-      catchError(() => {
-        const local = this.actualizarEstadoLocal(id, 'EN_ATENCION', payload.observaciones);
-        return of(local);
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 0) {
+          const local = this.actualizarEstadoLocal(id, 'EN_ATENCION', payload.observaciones);
+          return of(local);
+        }
+        const msg = err.error?.message || err.message || 'No se pudo iniciar la atención en el servidor.';
+        return throwError(() => new Error(msg));
       })
     );
   }
@@ -230,7 +234,8 @@ export class AtencionService {
     id: number,
     observaciones: string,
     solucionDetalle?: string,
-    solicitadoPor?: string
+    solicitadoPor?: string,
+    evidenciaResolucion?: string
   ): Observable<Atencion> {
     const usuarioActual = solicitadoPor || this.authService.sesion()?.username || 'tecnico01';
     const obsCompletas = solucionDetalle
@@ -240,7 +245,8 @@ export class AtencionService {
     const payload: ActualizarEstadoPayload = {
       nuevoEstado: 'RESUELTO',
       observaciones: obsCompletas,
-      solicitadoPor: usuarioActual
+      solicitadoPor: usuarioActual,
+      ...(evidenciaResolucion ? { evidenciaResolucion } : {})
     };
 
     return this.authService.asegurarTokenReal().pipe(
@@ -251,9 +257,13 @@ export class AtencionService {
         this.reporteService.cargarReportes();
         this.reporteService.cargarAulasSugeridas();
       }),
-      catchError(() => {
-        const local = this.actualizarEstadoLocal(id, 'RESUELTO', obsCompletas);
-        return of(local);
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 0) {
+          const local = this.actualizarEstadoLocal(id, 'RESUELTO', obsCompletas, evidenciaResolucion);
+          return of(local);
+        }
+        const msg = err.error?.message || err.message || 'No se pudo resolver la atención en el servidor.';
+        return throwError(() => new Error(msg));
       })
     );
   }
@@ -295,6 +305,7 @@ export class AtencionService {
           estado: 'PENDIENTE',
           observaciones: payload.observaciones || 'Nueva orden generada localmente.',
           fechaRegistro: new Date().toISOString(),
+          fechaInicioAtencion: null,
           fechaResolucion: null,
           aulaCodigo: payload.aulaCodigo || `A-${100 + nuevoId}`,
           tipoProblema: payload.tipoProblema || 'Tecnológico',
@@ -337,16 +348,27 @@ export class AtencionService {
     this.guardarEnCache(this.atenciones());
   }
 
-  private actualizarEstadoLocal(id: number, nuevoEstado: EstadoAtencion, observaciones?: string): Atencion {
+  private actualizarEstadoLocal(
+    id: number,
+    nuevoEstado: EstadoAtencion,
+    observaciones?: string,
+    evidenciaResolucion?: string
+  ): Atencion {
     let resultado!: Atencion;
     this.atenciones.update(items =>
       items.map(item => {
         if (item.id === id) {
+          const ahoraIso = new Date().toISOString();
           resultado = {
             ...item,
             estado: nuevoEstado,
             observaciones: observaciones || item.observaciones,
-            fechaResolucion: nuevoEstado === 'RESUELTO' ? new Date().toISOString() : item.fechaResolucion
+            fechaInicioAtencion:
+              nuevoEstado === 'EN_ATENCION'
+                ? (item.fechaInicioAtencion || ahoraIso)
+                : (nuevoEstado === 'RESUELTO' ? (item.fechaInicioAtencion || item.fechaRegistro) : item.fechaInicioAtencion),
+            fechaResolucion: nuevoEstado === 'RESUELTO' ? ahoraIso : item.fechaResolucion,
+            evidenciaResolucion: evidenciaResolucion ?? item.evidenciaResolucion
           };
           return resultado;
         }
