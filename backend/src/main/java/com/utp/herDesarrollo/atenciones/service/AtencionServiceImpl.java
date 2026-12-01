@@ -14,6 +14,8 @@ import com.utp.herDesarrollo.reportes.application.exception.RecursoNoEncontradoE
 import com.utp.herDesarrollo.reportes.domain.model.EstadoReporte;
 import com.utp.herDesarrollo.reportes.domain.model.Reporte;
 import com.utp.herDesarrollo.reportes.domain.repository.ReporteRepository;
+import com.utp.herDesarrollo.notificaciones.model.TipoNotificacion;
+import com.utp.herDesarrollo.notificaciones.service.NotificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,19 +29,22 @@ public class AtencionServiceImpl implements AtencionService {
     private final AtencionRepository atencionRepository;
     private final ReporteRepository reporteRepository;
     private final AulaRepository aulaRepository;
+    private final NotificacionService notificacionService;
 
     public AtencionServiceImpl(AtencionRepository atencionRepository,
                                ReporteRepository reporteRepository) {
-        this(atencionRepository, reporteRepository, null);
+        this(atencionRepository, reporteRepository, null, null);
     }
 
     @Autowired
     public AtencionServiceImpl(AtencionRepository atencionRepository,
                                ReporteRepository reporteRepository,
-                               AulaRepository aulaRepository) {
+                               AulaRepository aulaRepository,
+                               NotificacionService notificacionService) {
         this.atencionRepository = atencionRepository;
         this.reporteRepository = reporteRepository;
         this.aulaRepository = aulaRepository;
+        this.notificacionService = notificacionService;
     }
 
     @Override
@@ -193,7 +198,19 @@ public class AtencionServiceImpl implements AtencionService {
             }
         }
 
-        return AtencionResponseDTO.fromDomain(atencionRepository.save(atencion));
+        Atencion atencionActualizada = atencionRepository.save(atencion);
+        if (notificacionService != null && reporte != null && reporte.getAula() != null) {
+            TipoNotificacion tipoNotificacion = dto.getNuevoEstado() == EstadoAtencion.EN_ATENCION
+                    ? TipoNotificacion.ATENCION_INICIADA
+                    : TipoNotificacion.INCIDENCIA_RESUELTA;
+            notificacionService.notificarSuscriptores(
+                    reporte.getAula().getId(),
+                    reporte.getAula().getCodigo(),
+                    reporte.getId(),
+                    reporte.getTipoProblema().name(),
+                    tipoNotificacion);
+        }
+        return AtencionResponseDTO.fromDomain(atencionActualizada);
     }
 
     private void validarTransicion(EstadoAtencion actual, EstadoAtencion nuevo) {

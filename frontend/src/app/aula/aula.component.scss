@@ -730,6 +730,13 @@
   border-bottom: 1px solid var(--card-border);
 }
 
+.room-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 0 auto;
+}
+
 .room-door-identity {
   display: flex;
   align-items: center;
@@ -921,6 +928,40 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.m3-follow-btn {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 0 8px 3px 8px;
+  background: var(--impact-bg);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+
+  mat-icon {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+  }
+
+  &:hover:not(:disabled),
+  &--active {
+    border-color: #0284c7;
+    background: rgba(56, 189, 248, 0.14);
+    color: #0369a1;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
 }
 
 .m3-icon-action {

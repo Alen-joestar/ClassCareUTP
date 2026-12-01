@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, switchMap, tap, throwError } from 'rxjs';
 import {
   ActualizarReporteRequestDTO,
   AulaDisponible,
@@ -153,6 +153,18 @@ export class ReporteService {
           this.reportesState.set(listaRemota);
         }
       });
+  }
+
+  listarDesdeApi(): Observable<Reporte[]> {
+    this.cargandoState.set(true);
+    return this.http.get<Reporte[]>(this.apiUrl).pipe(
+      map(lista => lista.map(item => this.normalizarReporte(item))),
+      tap(lista => {
+        this.backendConectadoState.set(true);
+        this.reportesState.set(lista);
+      }),
+      finalize(() => this.cargandoState.set(false))
+    );
   }
 
   /**

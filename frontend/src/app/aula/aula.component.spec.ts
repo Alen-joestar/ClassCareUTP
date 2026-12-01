@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { NotificacionService } from '../services/notificacion.service';
 import { Aula } from './aula.model';
 import { AulaService } from './aula.service';
 import { AulaComponent } from './aula.component';
@@ -10,10 +12,22 @@ describe('AulaComponent pagination', () => {
   let fixture: ComponentFixture<AulaComponent>;
   let registrosSolicitados: number;
   let aulasState: ReturnType<typeof signal<Aula[]>>;
+  let aulasSeguidasState: ReturnType<typeof signal<{ aulaId: number; codigo: string; ubicacion: string }[]>>;
+  let guardarAulasSeguidas: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     registrosSolicitados = 0;
     aulasState = signal<Aula[]>([]);
+    aulasSeguidasState = signal<{ aulaId: number; codigo: string; ubicacion: string }[]>([]);
+    guardarAulasSeguidas = vi.fn().mockImplementation((ids: number[]) => {
+      const seguidas = ids.map(aulaId => ({
+        aulaId,
+        codigo: `A-${100 + aulaId}`,
+        ubicacion: 'Pabellón A'
+      }));
+      aulasSeguidasState.set(seguidas);
+      return of(seguidas);
+    });
     await TestBed.configureTestingModule({
       imports: [AulaComponent],
       providers: [
@@ -32,9 +46,18 @@ describe('AulaComponent pagination', () => {
         {
           provide: AuthService,
           useValue: {
-            sesion: signal({ roles: ['ROLE_TECNICO'] }),
+            sesion: signal({ roles: ['ROLE_TECNICO'], origen: 'BACKEND_JWT' }),
+            autenticado: () => true,
             logout: () => undefined,
             abrirPanel: () => undefined
+          }
+        },
+        {
+          provide: NotificacionService,
+          useValue: {
+            aulasSeguidas: aulasSeguidasState.asReadonly(),
+            cargarAulasSeguidas: () => of(aulasSeguidasState()),
+            guardarAulasSeguidas
           }
         }
       ]
@@ -129,6 +152,30 @@ describe('AulaComponent pagination', () => {
     expect(fixture.componentInstance.aulasFiltradas().map(aula => aula.capacidad)).toEqual([
       28, 29
     ]);
+  });
+
+  it('follows and unfollows an aula directly from the catalog card', () => {
+    const aula = crearAulas(1)[0];
+
+    aulasState.set([aula]);
+    fixture.detectChanges();
+    fixture.componentInstance.alternarSeguimientoAula(aula);
+    expect(guardarAulasSeguidas).toHaveBeenLastCalledWith([aula.id]);
+    expect(fixture.componentInstance.estaSiguiendoAula(aula.id)).toBe(true);
+
+    fixture.componentInstance.alternarSeguimientoAula(aula);
+    expect(guardarAulasSeguidas).toHaveBeenLastCalledWith([]);
+    expect(fixture.componentInstance.estaSiguiendoAula(aula.id)).toBe(false);
+  });
+
+  it('keeps the follow action as an icon in the card header, not the footer', () => {
+    aulasState.set(crearAulas(1));
+    fixture.detectChanges();
+
+    const tarjeta = fixture.nativeElement.querySelector('.room-arch-card');
+    expect(tarjeta.querySelector('.room-arch-header .m3-follow-btn')).not.toBeNull();
+    expect(tarjeta.querySelector('.room-arch-header .m3-follow-btn span')).toBeNull();
+    expect(tarjeta.querySelector('.card-footer .m3-follow-btn')).toBeNull();
   });
 });
 

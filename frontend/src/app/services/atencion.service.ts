@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, switchMap, tap, throwError } from 'rxjs';
 import {
   ActualizarEstadoPayload,
   Atencion,
@@ -123,6 +123,20 @@ export class AtencionService {
         );
         return of(listaFallback);
       })
+    );
+  }
+
+  listarDesdeApi(): Observable<Atencion[]> {
+    this.cargando.set(true);
+    this.error.set(null);
+    return this.http.get<AtencionBackendDTO[]>(this.apiUrl).pipe(
+      map(dtos => this.enriquecerAtenciones(dtos)),
+      tap(lista => {
+        this.atenciones.set(lista);
+        this.origenDatos.set('API');
+        this.guardarEnCache(lista);
+      }),
+      finalize(() => this.cargando.set(false))
     );
   }
 

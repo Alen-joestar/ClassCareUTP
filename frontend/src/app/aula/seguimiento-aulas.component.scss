@@ -280,6 +280,63 @@
 
 .table-scroll { overflow-x: auto; }
 
+.tracking-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.tracking-pagination__summary {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tracking-pagination__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tracking-pagination__button {
+  display: inline-flex;
+  min-width: 36px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0 8px 3px 8px;
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font: 700 0.73rem var(--font-display);
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &--active {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-text);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  mat-icon {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+  }
+}
+
 table {
   width: 100%;
   min-width: 790px;

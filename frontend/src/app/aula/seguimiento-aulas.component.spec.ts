@@ -101,6 +101,25 @@ describe('SeguimientoAulasComponent', () => {
     expect(component.aulasFiltradas().map(aula => aula.codigo)).toEqual(['A-103']);
   });
 
+  it('limits the visible rooms to six and paginates the filtered results', () => {
+    const component = fixture.componentInstance;
+    aulasState.update(aulas => [
+      ...aulas,
+      { id: 6, codigo: 'B-202', ubicacion: 'Pabellón B · Piso 2', capacidad: 34, estado: 'Disponible' },
+      { id: 7, codigo: 'B-203', ubicacion: 'Pabellón B · Piso 2', capacidad: 38, estado: 'Disponible' },
+      { id: 8, codigo: 'C-301', ubicacion: 'Pabellón C · Piso 3', capacidad: 40, estado: 'Disponible' }
+    ]);
+
+    expect(component.totalPaginas()).toBe(2);
+    expect(component.aulasPaginadas()).toHaveLength(6);
+    component.irPagina(2);
+    expect(component.aulasPaginadas().map(aula => aula.codigo)).toEqual(['B-203', 'C-301']);
+
+    component.cambiarBusqueda('A-101');
+    expect(component.paginaActual()).toBe(1);
+    expect(component.aulasPaginadas().map(aula => aula.codigo)).toEqual(['A-101']);
+  });
+
   it('combines report and attention data in the details panel', () => {
     const component = fixture.componentInstance;
     component.busqueda.set('A-104');
