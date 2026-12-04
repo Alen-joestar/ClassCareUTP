@@ -33,9 +33,6 @@ export interface CrearReportePayload {
   evidenciaImagen?: string | null;
 }
 
-/**
- * Contrato exacto de CrearReporteDTO en Spring Boot (POST /api/reportes)
- */
 export interface CrearReporteRequestDTO {
   aulaId: string;
   tipoProblema: TipoProblema;
@@ -45,9 +42,6 @@ export interface CrearReporteRequestDTO {
   evidenciaImagen?: string | null;
 }
 
-/**
- * Contrato exacto de ActualizarReporteDTO en Spring Boot (PUT /api/reportes/{id})
- */
 export interface ActualizarReporteRequestDTO {
   descripcion: string;
   tipoProblema: TipoProblema;

@@ -2,9 +2,6 @@ package com.utp.herDesarrollo.security.dto;
 
 import java.util.List;
 
-/**
- * DTO que encapsula el token JWT emitido junto con el perfil y roles del usuario autenticado.
- */
 public record AuthResponseDTO(
         String token,
         String tipo,

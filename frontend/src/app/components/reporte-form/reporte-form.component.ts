@@ -15,10 +15,6 @@ import { AulaDisponible, Prioridad, Reporte, TipoProblema } from '../../models/r
 import { AuthService } from '../../services/auth.service';
 import { ReporteService } from '../../services/reporte.service';
 
-/**
- * Validador Nivel 1: Exige formato real de código de aula universitaria:
- * Prefijo de Pabellón (A, B, C, D, E) o LAB seguido de guion, piso (1-9) y número de 2 dígitos (ej. A-101, LAB-302).
- */
 function codigoAulaCampusValidator(): ValidatorFn {
   const regex = /^(?:[A-Ea-e]|LAB|lab)-[1-9]\d{2}$/;
   return (control: AbstractControl): ValidationErrors | null => {
@@ -30,10 +26,6 @@ function codigoAulaCampusValidator(): ValidatorFn {
   };
 }
 
-/**
- * Validador Nivel 1: Evita bypass por espacios en blanco y exige al menos
- * 10 caracteres reales, mínimo 2 palabras con letras y sin caracteres repetidos sin sentido.
- */
 function diagnosticoRealValidator(): ValidatorFn {
   const minDosPalabrasConLetras = /[A-Za-zÁÉÍÓÚáéíóúÑñ]{2,}\s+[A-Za-zÁÉÍÓÚáéíóúÑñ]{2,}/;
   const caracteresRepetidos = /(.)\1{5,}/;
@@ -80,12 +72,10 @@ export class ReporteFormComponent {
   readonly reporteEditandoId = signal<number | null>(null);
   readonly modoEdicion = computed(() => this.reporteEditandoId() !== null);
 
-  // Evidencia fotográfica opcional comprimida en cliente (Data URL Base64)
   readonly evidenciaImagen = signal<string | null>(null);
   readonly nombreArchivoImagen = signal<string | null>(null);
   readonly procesandoImagen = signal<boolean>(false);
 
-  // Aulas sugeridas sincronizadas con GET /api/aulas desde ReporteService
   readonly aulasSugeridas = this.reporteService.aulasSugeridas;
 
   readonly categorias: { valor: TipoProblema; label: string; icono: string }[] = [
@@ -102,7 +92,6 @@ export class ReporteFormComponent {
     { valor: 'BAJA', label: 'Prioridad Baja', impacto: 'Mantenimiento preventivo' }
   ];
 
-  // Formulario Reactivo con Validaciones Nivel 1 y Nivel 2
   readonly reporteForm = this.fb.nonNullable.group(
     {
       aulaId: [
@@ -136,13 +125,11 @@ export class ReporteFormComponent {
   constructor() {
     this.reporteService.cargarAulasSugeridas();
 
-    // Nivel 2: Autocompletado automático de Pabellón y Piso según el código del aula
     this.f.aulaId.valueChanges.subscribe(valor => {
       const ubicacionCalculada = this.deducirUbicacionDesdeCodigo(valor);
       this.f.aulaUbicacion.setValue(ubicacionCalculada, { emitEvent: false });
     });
 
-    // Detectar si viene parámetro ?aula=A-101 desde el módulo de Aulas
     this.route.queryParamMap.subscribe(queryParams => {
       const aulaPreseleccionada = queryParams.get('aula');
       if (aulaPreseleccionada && !this.modoEdicion()) {
@@ -153,7 +140,6 @@ export class ReporteFormComponent {
       }
     });
 
-    // Detectar si estamos en ruta /reportes/:id/editar (Modo Edición CRUD)
     this.route.paramMap.subscribe(params => {
       const rawId = params.get('id');
       const numericId = rawId ? Number(rawId) : null;
@@ -200,11 +186,6 @@ export class ReporteFormComponent {
     this.reporteForm.updateValueAndValidity();
   }
 
-  /**
-   * Validador Nivel 2 (a nivel de FormGroup):
-   * Impide registrar un reporte si ya existe uno PENDIENTE o EN_ATENCION
-   * para la misma aula y la misma categoría técnica (excluyendo el ID propio en modo edición).
-   */
   private reporteDuplicadoValidator(): ValidatorFn {
     return (group: AbstractControl): ValidationErrors | null => {
       const aulaId = group.get('aulaId')?.value ?? '';
@@ -370,7 +351,6 @@ export class ReporteFormComponent {
 
     const idEdicion = this.reporteEditandoId();
 
-    // Modo Edición: PUT /api/reportes/{id} (protegido por JWT TECNICO o ADMIN)
     if (idEdicion !== null) {
       if (!this.authService.puedeActualizarReportes()) {
         this.snackBar
@@ -417,7 +397,6 @@ export class ReporteFormComponent {
       return;
     }
 
-    // Modo Creación: POST /api/reportes
     this.reporteService
       .crearReporte({
         ...this.reporteForm.getRawValue(),

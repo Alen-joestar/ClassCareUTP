@@ -80,17 +80,11 @@ export class AuthService {
   readonly autenticado = computed(() => Boolean(this.sesionState()?.token));
   readonly panelVisible = signal(false);
 
-  /**
-   * Según SecurityConfig.java, solo ROLE_TECNICO y ROLE_ADMIN pueden ejecutar PUT /api/reportes/{id}.
-   */
   readonly puedeActualizarReportes = computed(() => {
     const roles = this.sesionState()?.roles ?? [];
     return roles.includes('ROLE_TECNICO') || roles.includes('ROLE_ADMIN');
   });
 
-  /**
-   * Según SecurityConfig.java, exclusivamente ROLE_ADMIN puede ejecutar DELETE /api/reportes/{id}.
-   */
   readonly puedeEliminarReportes = computed(() => {
     const roles = this.sesionState()?.roles ?? [];
     return roles.includes('ROLE_ADMIN');
@@ -159,16 +153,10 @@ export class AuthService {
     this.cargarTecnicos().subscribe();
   }
 
-  /**
-   * Devuelve el token JWT activo para que el funcional authInterceptor lo inyecte en Authorization: Bearer <token>.
-   */
   getToken(): string | null {
     return this.sesionState()?.token ?? null;
   }
 
-  /**
-   * Si el usuario tenía un DEMO_JWT o un token JWT expirado, obtiene un token fresco firmado por JwtTokenProvider.
-   */
   asegurarTokenReal(): Observable<SesionUsuario | null> {
     const actual = this.sesionState();
     if (!actual) {
@@ -188,9 +176,6 @@ export class AuthService {
     return of(actual);
   }
 
-  /**
-   * Autenticación contra POST /api/auth/login (Spring Security + JwtTokenProvider + JPA).
-   */
   login(credenciales: LoginRequest, rolesRespaldo?: string[]): Observable<SesionUsuario> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credenciales).pipe(
       map(respuesta => {
@@ -236,9 +221,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Registra un nuevo usuario en la base de datos (POST /api/auth/register) e inicia su sesión JWT.
-   */
   registrarUsuario(payload: RegistroUsuarioRequest): Observable<SesionUsuario> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, payload).pipe(
       map(respuesta => ({
@@ -254,7 +236,7 @@ export class AuthService {
         if (err.status === 400 || err.status === 409 || err.status === 422) {
           return throwError(() => err);
         }
-        // Respaldo local en caso de que el servidor backend no esté disponible
+
         const roles = [`ROLE_${payload.rol}`];
         const cuentaLocal: CuentaLocalDemo = {
           username: payload.username.trim().toLowerCase(),
@@ -283,9 +265,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Consulta los técnicos registrados en el backend para sincronizar el módulo de Atenciones.
-   */
   cargarTecnicos(): Observable<UsuarioPerfil[]> {
     return this.http.get<UsuarioPerfil[]>(`${this.apiUrl}/tecnicos`).pipe(
       tap(lista => {
@@ -297,9 +276,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Consulta el directorio completo de usuarios registrados en el campus.
-   */
   cargarUsuarios(): Observable<UsuarioPerfil[]> {
     return this.http.get<UsuarioPerfil[]>(`${this.apiUrl}/usuarios`).pipe(
       tap(lista => {
@@ -311,9 +287,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Permite al Administrador alternar la disponibilidad de turno (En Turno / Fuera de Turno) de un usuario.
-   */
   cambiarDisponibilidadUsuario(id: number, activo: boolean): Observable<UsuarioPerfil> {
     return this.http.patch<UsuarioPerfil>(`${this.apiUrl}/usuarios/${id}/estado`, { activo }).pipe(
       tap(actualizado => {
@@ -325,9 +298,6 @@ export class AuthService {
     );
   }
 
-  /**
-   * Permite cambiar rápidamente entre los usuarios base para pruebas RBAC en vivo.
-   */
   loginRapido(perfil: PerfilDemo): Observable<SesionUsuario> {
     const datos = CREDENCIALES_DEMO[perfil];
     return this.login(

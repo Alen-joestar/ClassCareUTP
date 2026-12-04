@@ -1,6 +1,4 @@
-// ==========================================================================
-// AulaComponent SCSS — Unificado con Identidad M3 Marino Institucional + Folder-Tab
-// ==========================================================================
+
 
 :host {
   display: block;
@@ -11,7 +9,6 @@
   flex-direction: column;
 }
 
-// Bloque Hero Marino Institucional (Idéntico a Reportes)
 .hero-banner {
   background-color: var(--hero-bg);
   color: #FFFFFF;
@@ -131,7 +128,6 @@
   flex-shrink: 0;
 }
 
-// Notificaciones M3 Marino Institucional (Con auto-cierre y botón X)
 .notice {
   display: flex;
   align-items: center;
@@ -250,7 +246,6 @@
   cursor: pointer;
 }
 
-// Barra de Filtros Tonal M3 (Idéntica a Reportes)
 .filter-bar {
   background-color: var(--filter-bg);
   border: 1px solid var(--card-border);
@@ -383,7 +378,6 @@
   font-weight: 600;
 }
 
-// Panel de Administración de Aula (Crear / Editar) con Geometría de Placa Arquitectónica en Relieve
 .aula-editor-wrap {
   margin-bottom: 1.85rem;
 
@@ -553,7 +547,6 @@
   white-space: nowrap;
 }
 
-// Selector Visual de 3 Tarjetas de Estado Operativo
 .status-selector-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -668,8 +661,6 @@
   margin-left: auto;
 }
 
-// Cuadrícula de Aulas en Formato Placa de Fachada Arquitectónica en Relieve (Sin solapa superior)
-// Geometría diagonal técnica (22px 4px 22px 4px) con escuadra estructural en "L" y plano de relieve desplazado.
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -1057,7 +1048,6 @@
   }
 }
 
-// Paginación M3
 .pagination {
   display: flex;
   flex-wrap: wrap;
@@ -1118,7 +1108,6 @@
   }
 }
 
-// Modal de Confirmación de Eliminación
 .modal-backdrop {
   position: fixed;
   z-index: 200;

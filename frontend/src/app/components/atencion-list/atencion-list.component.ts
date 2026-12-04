@@ -29,7 +29,6 @@ export class AtencionListComponent {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
 
-  // Reloj reactivo en tiempo real (se actualiza cada 30s para refrescar SLA en vivo)
   readonly relojActual = signal<number>(Date.now());
 
   constructor() {
@@ -48,7 +47,6 @@ export class AtencionListComponent {
     }
   }
 
-  // Estado reactivo de filtros con Signals
   readonly searchQuery = signal<string>('');
   readonly selectedEstado = signal<string>('');
   readonly selectedTecnico = signal<string>('');
@@ -57,11 +55,9 @@ export class AtencionListComponent {
   readonly ordenarPorUrgencia = signal<boolean>(false);
   readonly mostrarMenuTecnico = signal<boolean>(false);
 
-  // Notificaciones y retroalimentación para el usuario
   readonly mensajeExito = signal<string | null>(null);
   readonly mensajeAlerta = signal<string | null>(null);
 
-  // Modal de Resolución Técnica (Semana 13)
   readonly mostrarModalResolucion = signal<boolean>(false);
   readonly atencionSeleccionada = signal<Atencion | null>(null);
   readonly resolucionObservaciones = signal<string>('');
@@ -72,7 +68,6 @@ export class AtencionListComponent {
   readonly resolucionConfirmacion = signal<boolean>(false);
   readonly errorResolucion = signal<string | null>(null);
 
-  // Modal de Nueva Orden de Atención Técnica (Semana 13)
   readonly mostrarModalNueva = signal<boolean>(false);
   readonly nuevoReporteId = signal<number | null>(null);
   readonly nuevoAulaCodigo = signal<string>('A-101');
@@ -82,12 +77,10 @@ export class AtencionListComponent {
   readonly nuevasObservaciones = signal<string>('');
   readonly errorNueva = signal<string | null>(null);
 
-  // Atenciones obtenidas reactivamente desde el servicio (Semana 14)
   readonly atenciones = this.atencionService.atenciones;
   readonly reportesPendientes = this.atencionService.reportesPendientes;
   readonly cargando = this.atencionService.cargando;
 
-  // Usuario técnico en sesión actual (obtenido dinámicamente desde AuthService / JWT)
   readonly tecnicoLogueado = computed(() => {
     const sesion = this.authService.sesion();
     if (!sesion) return 'tecnico01';
@@ -114,7 +107,6 @@ export class AtencionListComponent {
     return this.tecnicoLogueado();
   }
 
-  // Opciones de técnicos para el modal de Derivar / Nueva Atención (combina BD + técnicos base)
   readonly opcionesTecnicosModal = computed(() => {
     const registrados = this.authService.tecnicosRegistrados();
     const mapa = new Map<string, string>();
@@ -134,7 +126,6 @@ export class AtencionListComponent {
     return Array.from(mapa.entries()).map(([valor, etiqueta]) => ({ valor, etiqueta }));
   });
 
-  // Permisos según rol RBAC (ROLE_TECNICO o ROLE_ADMIN)
   readonly puedeGestionar = computed(() => {
     return this.authService.puedeActualizarReportes();
   });
@@ -148,7 +139,6 @@ export class AtencionListComponent {
     return roles.includes('ROLE_ADMIN') || this.esMiAtencion(atencion);
   }
 
-  // Lista filtrada reactiva en tiempo real (por texto, estado, técnico, prioridad y alerta SLA)
   readonly filteredAtenciones = computed(() => {
     const query = this.searchQuery().trim().toUpperCase();
     const estado = this.selectedEstado();
@@ -182,7 +172,6 @@ export class AtencionListComponent {
     return [...filtradas].sort((a, b) => pesoPrioridad(a.prioridad) - pesoPrioridad(b.prioridad));
   });
 
-  // Métricas reactivas y KPIs operacionales
   readonly totalAtenciones = computed(() => this.atenciones().length);
   readonly totalPendientes = computed(() => this.atenciones().filter(a => a.estado === 'PENDIENTE').length);
   readonly totalEnAtencion = computed(() => this.atenciones().filter(a => a.estado === 'EN_ATENCION').length);
@@ -191,14 +180,12 @@ export class AtencionListComponent {
     this.atenciones().filter(a => this.calcularSLA(a).nivel === 'alerta').length
   );
 
-  // KPI Gerencial: Tasa de Resolución porcentual
   readonly tasaResolucion = computed(() => {
     const total = this.totalAtenciones();
     if (total === 0) return 0;
     return Math.round((this.totalResueltos() / total) * 100);
   });
 
-  // Lista de técnicos disponibles con carga activa (incluye técnicos registrados en BD)
   readonly tecnicosDisponibles = computed(() => {
     const map = new Map<string, number>();
     for (const t of this.authService.tecnicosRegistrados()) {
@@ -261,9 +248,6 @@ export class AtencionListComponent {
     this.ordenarPorUrgencia.update(v => !v);
   }
 
-  /**
-   * Exporta las órdenes visibles (según filtros activos) en formato CSV con BOM UTF-8 compatible con Excel.
-   */
   exportarAtencionesCsv(): void {
     const lista = this.filteredAtenciones();
     if (lista.length === 0 || typeof document === 'undefined') {
@@ -321,8 +305,6 @@ export class AtencionListComponent {
 
     this.mostrarExito(`Se exportaron ${lista.length} órdenes técnicas a CSV.`);
   }
-
-  // --- Acciones de Cambio de Estado (Semana 13 y 14) ---
 
   iniciarAtencion(atencion: Atencion): void {
     if (!this.puedeGestionar()) {
@@ -447,8 +429,6 @@ export class AtencionListComponent {
     });
   }
 
-  // --- Acciones de Triaje Rápido (Bandeja de Entrada de Reportes) ---
-
   tomarReporte(rep: ReportePendienteAsignacion): void {
     if (!this.puedeGestionar()) {
       this.mostrarAlerta('Acceso denegado: debes tener rol Técnico o Admin para asignarte reportes.');
@@ -562,7 +542,6 @@ export class AtencionListComponent {
       });
   }
 
-  // Stepper de Ciclo de Vida: 1=Asignado, 2=En Proceso, 3=Certificado
   getPasoActivo(estado: EstadoAtencion): number {
     switch (estado) {
       case 'PENDIENTE': return 1;
@@ -591,7 +570,6 @@ export class AtencionListComponent {
     return tipo === 'PREVENTIVO' ? 'Mant. Preventivo' : 'Mant. Correctivo';
   }
 
-  // --- Modal de Ficha Técnica / Acta de Conformidad (Opción 2) ---
   readonly mostrarModalFicha = signal<boolean>(false);
   readonly atencionFicha = signal<Atencion | null>(null);
 
@@ -628,7 +606,6 @@ export class AtencionListComponent {
     }
   }
 
-  // --- Indicador de Tiempo de Atención (SLA) y Nivel de Urgencia (Opción 3) ---
   getNivelUrgencia(atencion: Atencion): { label: string; icono: string; clase: string } {
     const prio = atencion.prioridad;
     if (prio === 'ALTA') {
@@ -674,7 +651,6 @@ export class AtencionListComponent {
       return { texto, badge, nivel: 'alerta' };
     }
 
-    // PENDIENTE
     const reg = new Date(atencion.fechaRegistro).getTime();
     const difMin = Math.max(0, Math.floor((ahora - reg) / 60000));
     if (difMin <= 45) {

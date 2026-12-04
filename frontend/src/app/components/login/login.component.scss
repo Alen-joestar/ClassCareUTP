@@ -1,6 +1,4 @@
-// ==========================================================================
-// Portal Corporativo de Identidad ClassCare Campus — Material Design 3
-// ==========================================================================
+
 
 :host {
   display: block;
@@ -28,7 +26,6 @@
   }
 }
 
-// Panel Izquierdo de Marca Institucional
 .auth-brand-panel {
   background: linear-gradient(160deg, #0D1B2E 0%, #091322 100%);
   color: #F8FAFC;
@@ -212,7 +209,6 @@
   }
 }
 
-// Tarjeta Principal de Credencial
 .auth-credential-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -532,7 +528,6 @@
   text-decoration: underline;
 }
 
-// Acordeón Discreto de Evaluación (Oculto por defecto)
 .demo-collapsible-zone {
   margin-top: auto;
   padding-top: 0.85rem;
@@ -621,7 +616,6 @@
   }
 }
 
-// Columna Derecha (Solo visible para Admin)
 .auth-sidebar-column {
   display: flex;
   flex-direction: column;

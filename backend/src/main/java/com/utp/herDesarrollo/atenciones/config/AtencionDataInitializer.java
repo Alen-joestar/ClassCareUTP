@@ -17,10 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Inicializador automático de órdenes de atención técnica para entornos limpios (Docker o BD nueva).
- * Se ejecuta tras ApplicationReadyEvent para garantizar que ReporteDataInitializer ya haya creado los reportes base.
- */
 @Component
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class AtencionDataInitializer {
@@ -51,7 +47,6 @@ public class AtencionDataInitializer {
 
         LocalDateTime ahora = LocalDateTime.now();
 
-        // Se dejan reportes pendientes como A-101 libres para demostración de triaje en bandeja superior.
         crearSemilla(
                 reportes,
                 "B-204",

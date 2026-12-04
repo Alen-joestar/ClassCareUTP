@@ -16,10 +16,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Controlador de autenticación y gestión de cuentas institucionales ClassCare Campus.
- * Expone endpoints para inicio de sesión JWT, registro de nuevos usuarios y consulta de técnicos.
- */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

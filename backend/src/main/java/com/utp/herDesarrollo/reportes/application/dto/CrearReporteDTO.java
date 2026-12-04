@@ -3,9 +3,6 @@ package com.utp.herDesarrollo.reportes.application.dto;
 import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 import com.utp.herDesarrollo.reportes.domain.model.TipoProblema;
 
-/**
- * DTO para la solicitud de creación de una nueva incidencia/reporte.
- */
 public class CrearReporteDTO {
 
     private String aulaId;

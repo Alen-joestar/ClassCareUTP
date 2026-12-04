@@ -7,9 +7,6 @@ import com.utp.herDesarrollo.reportes.domain.model.TipoProblema;
 
 import java.time.LocalDateTime;
 
-/**
- * DTO de respuesta para representar una incidencia ante clientes REST o vistas.
- */
 public class ReporteResponseDTO {
 
     private Long id;

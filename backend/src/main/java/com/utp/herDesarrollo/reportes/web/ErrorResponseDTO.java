@@ -2,9 +2,6 @@ package com.utp.herDesarrollo.reportes.web;
 
 import java.time.LocalDateTime;
 
-/**
- * Estructura estándar para respuestas de error de la API REST.
- */
 public class ErrorResponseDTO {
 
     private LocalDateTime timestamp;

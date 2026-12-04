@@ -19,10 +19,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
-/**
- * Capturador global de excepciones para traducir errores de dominio, validación y seguridad
- * a respuestas HTTP estructuradas (404 Not Found, 400 Bad Request, 401/403, 409 Conflict).
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

@@ -96,10 +96,6 @@ export class AtencionService {
     });
   }
 
-  /**
-   * Carga todas las atenciones desde el backend de Spring Boot (GET /api/atenciones).
-   * Si el backend está apagado o no responde, utiliza la caché local o datos semilla.
-   */
   cargarAtenciones(estado?: EstadoAtencion): Observable<Atencion[]> {
     this.cargando.set(true);
     this.error.set(null);
@@ -147,10 +143,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Consulta los reportes del campus (GET /api/reportes) y detecta aquellos que aún
-   * no cuentan con una orden de atención asignada en curso.
-   */
   cargarReportesPendientes(): Observable<ReportePendienteAsignacion[]> {
     return this.http.get<any[]>('/api/reportes').pipe(
       map(reportes => {
@@ -173,10 +165,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Asigna rápidamente un reporte nuevo a un técnico en un solo clic, generando
-   * automáticamente la orden técnica correspondiente en el backend.
-   */
   autoAsignarReporte(reporte: ReportePendienteAsignacion, tecnico?: string): Observable<Atencion> {
     const usuarioTecnico = tecnico || this.authService.sesion()?.username || 'tecnico01';
     const prioridadValida = (['ALTA', 'MEDIA', 'BAJA'].includes(reporte.prioridad)
@@ -201,9 +189,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Consulta una atención específica por su identificador (GET /api/atenciones/{id}).
-   */
   buscarPorId(id: number): Observable<Atencion> {
     return this.http.get<AtencionBackendDTO>(`${this.apiUrl}/${id}`).pipe(
       map(dto => this.enriquecerUna(dto)),
@@ -217,10 +202,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Inicia el proceso de atención cambiando su estado de PENDIENTE a EN_ATENCION.
-   * Utiliza PUT /api/atenciones/{id}/estado con cabecera JWT provista por authInterceptor.
-   */
   iniciarAtencion(id: number, solicitadoPor?: string): Observable<Atencion> {
     const usuarioActual = solicitadoPor || this.authService.sesion()?.username || 'tecnico01';
     const payload: ActualizarEstadoPayload = {
@@ -250,9 +231,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Resuelve y certifica una atención técnica (EN_ATENCION -> RESUELTO).
-   */
   resolverAtencion(
     id: number,
     observaciones: string,
@@ -298,9 +276,6 @@ export class AtencionService {
     );
   }
 
-  /**
-   * Registra una nueva orden de atención técnica (POST /api/atenciones).
-   */
   crearAtencion(payload: CrearAtencionPayload): Observable<Atencion> {
     const bodyBackend = {
       reporteId: payload.reporteId,
@@ -356,8 +331,6 @@ export class AtencionService {
       })
     );
   }
-
-  // --- Métodos de Enriquecimiento y Manejo de Caché ---
 
   private enriquecerAtenciones(dtos: AtencionBackendDTO[]): Atencion[] {
     return dtos.map(dto => this.enriquecerUna(dto));
@@ -441,7 +414,7 @@ export class AtencionService {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
       } catch {
-        // Manejo silencioso en caso de almacenamiento restringido
+
       }
     }
   }

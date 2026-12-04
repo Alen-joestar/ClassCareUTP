@@ -19,10 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Servicio de autenticación y gestión de usuarios persistidos en base de datos (JPA).
- * Implementa UserDetailsService para integrarse con Spring Security y AuthenticationManager.
- */
 @Service
 public class UsuarioAuthService implements UserDetailsService {
 

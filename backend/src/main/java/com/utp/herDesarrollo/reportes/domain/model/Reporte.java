@@ -16,9 +16,6 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Entidad central del dominio mapeada con JPA para persistencia en base de datos PostgreSQL.
- */
 @Entity
 @Table(name = "reportes")
 public class Reporte {

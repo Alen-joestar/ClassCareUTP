@@ -149,7 +149,6 @@ public class AtencionServiceImpl implements AtencionService {
                 .orElseThrow(() -> new AtencionNoEncontradaException(
                         "No se encontró la atención con ID: " + id));
 
-        // Solo el técnico asignado puede actualizar el estado
         if (dto.getSolicitadoPor() != null && !dto.getSolicitadoPor().isBlank()) {
             if (!atencion.getTecnicoEncargado().equalsIgnoreCase(dto.getSolicitadoPor().trim())) {
                 throw new ReglaNegocioAtencionException(
@@ -183,7 +182,6 @@ public class AtencionServiceImpl implements AtencionService {
             atencion.setFechaResolucion(LocalDateTime.now());
         }
 
-        // Sincronización transversal: Atencion -> Reporte -> Aula
         Reporte reporte = atencion.getReporte();
         if (reporte != null) {
             if (dto.getNuevoEstado() == EstadoAtencion.EN_ATENCION) {

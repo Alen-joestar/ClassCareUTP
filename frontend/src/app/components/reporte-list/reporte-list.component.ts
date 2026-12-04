@@ -35,14 +35,13 @@ export class ReporteListComponent {
     });
   }
 
-  // Estado reactivo de filtros, archivo de resueltos, paginación y ordenamiento con Signals
   readonly searchQuery = signal<string>('');
   readonly selectedPrioridad = signal<string>('');
   readonly selectedCategoria = signal<string>('');
   readonly selectedEstado = signal<string>('');
   readonly sortBy = signal<OrdenReportes>('RECIENTES');
   readonly soloMisReportes = signal<boolean>(false);
-  // Por defecto oculta los resueltos del tablero activo diario para que no se acumulen eternamente
+
   readonly ocultarResueltos = signal<boolean>(true);
   readonly mostrarMenuFiltros = signal<boolean>(false);
   readonly modoVista = signal<'cards' | 'table'>('cards');
@@ -54,7 +53,6 @@ export class ReporteListComponent {
 
   readonly itemsPorPagina = computed(() => (this.vistaEfectiva() === 'table' ? 8 : 6));
 
-  // Cantidad de filtros/ordenamientos activos dentro del menú desplegable
   readonly totalFiltrosActivos = computed(() => {
     let count = 0;
     if (this.selectedCategoria()) count++;
@@ -76,13 +74,11 @@ export class ReporteListComponent {
     )
   );
 
-  // Fuente de datos compartida desde ReporteService
   readonly reportes = this.reporteService.reportes;
   readonly cargando = this.reporteService.cargando;
   readonly backendConectado = this.reporteService.backendConectado;
   readonly errorCarga = this.reporteService.errorCarga;
 
-  // Lista filtrada y ordenada reactiva calculada automáticamente
   readonly filteredReportes = computed(() => {
     const query = this.searchQuery().trim().toUpperCase();
     const prioridad = this.selectedPrioridad();
@@ -136,7 +132,6 @@ export class ReporteListComponent {
     });
   });
 
-  // Paginación reactiva para soportar 100+ reportes sin acumulación infinita
   readonly totalPaginas = computed(() =>
     Math.max(1, Math.ceil(this.filteredReportes().length / this.itemsPorPagina()))
   );
@@ -174,13 +169,11 @@ export class ReporteListComponent {
     )
   );
 
-  // Métricas reactivas para el Hero Banner Marino Institucional
   readonly totalIncidencias = computed(() => this.reportes().length);
   readonly totalPendientes = computed(() => this.reportes().filter(r => r.estado === 'PENDIENTE').length);
   readonly totalEnAtencion = computed(() => this.reportes().filter(r => r.estado === 'EN_ATENCION').length);
   readonly totalResueltos = computed(() => this.reportes().filter(r => r.estado === 'RESUELTO').length);
 
-  // Mejora 3: Tasa de Resolución (%) y Distribución Analítica por Categoría (Exclusivo Técnico/Admin)
   readonly tasaResolucion = computed(() => {
     const total = this.totalIncidencias();
     if (total === 0) return 0;
@@ -217,7 +210,6 @@ export class ReporteListComponent {
     this.paginaActual.set(Math.max(1, Math.min(pagina, this.totalPaginas())));
   }
 
-  // Mejora 5: Cálculo de Nivel de Urgencia SLA
   getSlaEtiqueta(prioridad: Prioridad, estado: EstadoReporte): string {
     if (estado === 'RESUELTO') {
       return 'SLA Cumplido • Cerrado';
@@ -295,7 +287,7 @@ export class ReporteListComponent {
       this.ocultarResueltos.set(false);
       this.selectedEstado.set('RESUELTO');
     } else if (estado === '') {
-      // Al pulsar "Total Reportes" en el Hero Banner, muestra todos incluyendo resueltos
+
       this.ocultarResueltos.set(false);
       this.selectedEstado.set('');
     } else {

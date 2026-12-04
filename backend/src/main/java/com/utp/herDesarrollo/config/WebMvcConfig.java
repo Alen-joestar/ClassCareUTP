@@ -6,9 +6,6 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Configuración MVC para el enrutamiento de vistas estáticas y políticas CORS para el cliente Angular.
- */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 

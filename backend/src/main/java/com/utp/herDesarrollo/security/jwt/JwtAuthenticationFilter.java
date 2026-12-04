@@ -15,11 +15,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Filtro interceptor para solicitudes HTTP que valida la presencia
- * y autenticidad del token JWT en la cabecera 'Authorization: Bearer <token>'.
- * Establece la autenticación en el SecurityContextHolder si el token es válido.
- */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

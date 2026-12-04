@@ -100,8 +100,6 @@ export class ReporteService {
   private readonly apiUrl = '/api/reportes';
   private readonly aulasApiUrl = '/api/aulas';
 
-  // Estado reactivo centralizado sincronizado con HttpClient (Semana 14)
-  // Inicia vacío para evitar cualquier parpadeo (flash) de datos de respaldo al recargar con el backend encendido
   private readonly reportesState = signal<Reporte[]>([]);
   private readonly aulasSugeridasState = signal<AulaDisponible[]>(AULAS_POR_DEFECTO);
   private readonly cargandoState = signal<boolean>(true);
@@ -118,10 +116,6 @@ export class ReporteService {
     this.cargarAulasSugeridas();
   }
 
-  /**
-   * Corrección #3: GET /api/reportes sincroniza fielmente el estado del servidor cuando responde 200 OK.
-   * Solo usa el conjunto semilla local cuando el servidor backend está apagado.
-   */
   cargarReportes(aulaId?: string, prioridad?: Prioridad): void {
     this.cargandoState.set(true);
     this.errorCarga.set(null);
@@ -174,10 +168,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * Corrección #4: GET /api/aulas obtiene las aulas reales registradas en la base de datos
-   * para que los chips rápidos de ReporteFormComponent siempre apunten a aulas existentes.
-   */
   cargarAulasSugeridas(): void {
     this.http
       .get<AulaDisponible[]>(this.aulasApiUrl)
@@ -201,9 +191,6 @@ export class ReporteService {
     return this.reportesState().find(r => r.id === id);
   }
 
-  /**
-   * GET /api/reportes/{id} : Refresca un reporte puntual desde el backend.
-   */
   sincronizarPorId(id: number): Observable<Reporte | undefined> {
     return this.http.get<Reporte>(`${this.apiUrl}/${id}`).pipe(
       map(item => this.normalizarReporte(item)),
@@ -231,10 +218,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * Verifica si ya existe un reporte activo (PENDIENTE o EN_ATENCION)
-   * para la misma aula y la misma categoría técnica, excluyendo opcionalmente el ID en edición.
-   */
   buscarDuplicadoActivo(
     aulaId: string,
     tipoProblema: TipoProblema,
@@ -253,11 +236,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * Corrección #2: POST /api/reportes devuelve un Observable<Reporte>.
-   * - Si el backend devuelve 400 o 404 (ej. aula no existe en BD), propaga el error HTTP real sin guardar datos falsos.
-   * - Si el backend está apagado (status 0 / 502 / 504), guarda en memoria local para modo demostrativo.
-   */
   crearReporte(payload: CrearReportePayload): Observable<Reporte> {
     const codigoNormalizado = payload.aulaId.trim().toUpperCase();
     const ubicacionCalculada =
@@ -311,10 +289,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * PUT /api/reportes/{id} : Actualiza el estado del reporte en el backend.
-   * Incluye reintento automático si el cliente tenía un DEMO_JWT previo a encender el backend.
-   */
   actualizarEstado(id: number, nuevoEstado: EstadoReporte): Observable<Reporte> {
     const actual = this.obtenerPorId(id);
     if (!actual) {
@@ -343,8 +317,7 @@ export class ReporteService {
 
     return ejecutarPut().pipe(
       catchError((error: HttpErrorResponse) => {
-        // Corrección #1: Si dio 401 porque el navegador tenía un DEMO_JWT antes de encender Spring Boot,
-        // solicita el token real a /api/auth/login y reintenta una vez.
+
         if (error.status === 401 && this.authService.sesion()?.origen === 'DEMO_JWT') {
           return this.authService.asegurarTokenReal().pipe(switchMap(() => ejecutarPut()));
         }
@@ -363,10 +336,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * PUT /api/reportes/{id} : Actualiza los detalles (categoría, prioridad y diagnóstico) de un reporte existente.
-   * Protegido por JWT (requiere ROLE_TECNICO o ROLE_ADMIN).
-   */
   actualizarDetallesReporte(
     id: number,
     cambios: {
@@ -431,10 +400,6 @@ export class ReporteService {
     );
   }
 
-  /**
-   * DELETE /api/reportes/{id} : Elimina un reporte en el backend y actualiza la señal reactiva.
-   * Protegido en SecurityConfig exclusivamente para ROLE_ADMIN.
-   */
   eliminarReporte(id: number): Observable<void> {
     const ejecutarDelete = () =>
       this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(

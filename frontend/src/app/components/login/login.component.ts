@@ -27,20 +27,16 @@ export class LoginComponent implements OnInit {
   readonly modoActivo = signal<'login' | 'registro'>('login');
   readonly returnUrl = signal<string>('/reportes');
 
-  // Solo un Administrador autenticado puede asignar roles de Técnico o Admin y ver el directorio
   readonly esAdmin = this.authService.puedeEliminarReportes;
 
-  // Selector de perfiles de demostración oculto por defecto
   readonly mostrarAccesosDemo = signal<boolean>(false);
 
-  // Campos de Inicio de Sesión
   readonly loginUsername = signal<string>('');
   readonly loginPassword = signal<string>('');
   readonly mostrarPasswordLogin = signal<boolean>(false);
   readonly cargandoLogin = signal<boolean>(false);
   readonly errorLogin = signal<string | null>(null);
 
-  // Campos de Registro de Nuevo Usuario
   readonly regNombreCompleto = signal<string>('');
   readonly regUsername = signal<string>('');
   readonly regCorreo = signal<string>('');
@@ -153,7 +149,7 @@ export class LoginComponent implements OnInit {
     const username = this.regUsername().trim().toLowerCase();
     const correo = this.regCorreo().trim().toLowerCase() || `${username}@utp.edu.pe`;
     const password = this.regPassword().trim();
-    // Gobernanza de roles: el auto-registro público siempre asigna ALUMNO. Solo un ADMIN puede dar de alta TECNICO o ADMIN.
+
     const rol: RolRegistro = this.esAdmin() ? this.regRol() : 'ALUMNO';
     const especialidad = this.regEspecialidad().trim() || 'Comunidad Académica UTP';
 

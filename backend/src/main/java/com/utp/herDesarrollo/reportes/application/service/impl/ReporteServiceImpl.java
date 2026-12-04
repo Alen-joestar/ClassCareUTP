@@ -22,9 +22,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Implementación de la lógica de negocio para la gestión de incidencias.
- */
 @Service
 public class ReporteServiceImpl implements ReporteService {
 
@@ -77,7 +74,6 @@ public class ReporteServiceImpl implements ReporteService {
                 })
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe un aula registrada con código o ID: " + aulaParam));
 
-        // Regla de negocio: impedir duplicados activos (PENDIENTE o EN_ATENCION) del mismo tipo de problema en la misma aula
         if (aula.getId() != null && reporteRepository.existsByAula_IdAndTipoProblemaAndEstadoNot(
                 aula.getId(),
                 dto.getTipoProblema(),
@@ -87,7 +83,6 @@ public class ReporteServiceImpl implements ReporteService {
             );
         }
 
-        // Regla cruzada: si la incidencia es de prioridad ALTA, el aula pasa a Mantenimiento automáticamente
         if (dto.getPrioridad() == Prioridad.ALTA) {
             aula.setEstado("Mantenimiento");
             aulaRepository.save(aula);
@@ -216,7 +211,6 @@ public class ReporteServiceImpl implements ReporteService {
             );
         }
 
-        // Sincronización cruzada del estado del Aula según la etapa de atención y prioridad
         if (reporteExistente.getAula() != null) {
             Aula aula = reporteExistente.getAula();
             if (reporteExistente.getEstado() == EstadoReporte.RESUELTO) {

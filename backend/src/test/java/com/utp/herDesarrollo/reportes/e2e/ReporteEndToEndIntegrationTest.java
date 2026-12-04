@@ -25,11 +25,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Pruebas de Verificación End-to-End (Semana 15):
- * Valida la integración completa entre los contratos consumidos por Angular (HttpClient + AuthInterceptor),
- * los controladores REST de Spring Boot (Reportes, Aulas y Auth/JWT) y la capa de persistencia relacional JPA.
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Semana 15 - Verificación End-to-End (Angular Contract -> Spring Boot -> JPA/BD)")
@@ -83,12 +78,11 @@ class ReporteEndToEndIntegrationTest {
     @Test
     @DisplayName("E2E 1: Flujo operativo completo de 3 etapas (PENDIENTE -> EN_ATENCION -> RESUELTO), sincronización de Aula y bloqueo de reporte cerrado")
     void debeEjecutarCicloOperativoCompletoDeTresEtapasYSincronizarAula() throws Exception {
-        // 1. Verificar catálogo de aulas disponible para los chips de Angular (GET /api/aulas)
+
         mockMvc.perform(get("/api/aulas"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.codigo == 'A-101')].estado", contains("Disponible")));
 
-        // 2. Crear reporte desde el formulario reactivo (POST /api/reportes) con Prioridad ALTA
         String crearReporteJson = """
                 {
                     "aulaId": "A-101",
@@ -111,18 +105,15 @@ class ReporteEndToEndIntegrationTest {
 
         Long reporteId = ((Number) JsonPath.read(postResult.getResponse().getContentAsString(), "$.id")).longValue();
 
-        // 3. Verificar que el Aula A-101 pasó automáticamente a estado "Mantenimiento"
         Aula aulaTrasCreacion = aulaRepository.findByCodigoIgnoreCase("A-101").orElseThrow();
         assertEquals("Mantenimiento", aulaTrasCreacion.getEstado());
 
-        // 4. Verificar regla de negocio: bloquear duplicado activo en la misma aula y misma categoría (HTTP 400)
         mockMvc.perform(post("/api/reportes")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(crearReporteJson))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message", containsString("Ya existe un reporte activo")));
 
-        // 5. Autenticar como TECNICO y avanzar a Etapa 2: EN_ATENCION
         String tokenTecnico = obtenerTokenJwt("tecnico", "tecnico123");
 
         String pasarAEnAtencionJson = """
@@ -141,7 +132,6 @@ class ReporteEndToEndIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado", is("EN_ATENCION")));
 
-        // 6. Avanzar a Etapa 3: RESUELTO (Liberar Aula)
         String pasarAResueltoJson = """
                 {
                     "descripcion": "Transceptor HDMI reemplazado y señal de video verificada al 100%.",
@@ -158,11 +148,9 @@ class ReporteEndToEndIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado", is("RESUELTO")));
 
-        // 7. Verificar que el Aula A-101 fue liberada automáticamente a "Disponible"
         Aula aulaTrasResolucion = aulaRepository.findByCodigoIgnoreCase("A-101").orElseThrow();
         assertEquals("Disponible", aulaTrasResolucion.getEstado());
 
-        // 8. Verificar que un reporte RESUELTO queda cerrado y rechaza ediciones posteriores (HTTP 400)
         String intentoEditarCerradoJson = """
                 {
                     "descripcion": "Intento de alterar expediente histórico ya cerrado.",
@@ -183,7 +171,7 @@ class ReporteEndToEndIntegrationTest {
     @Test
     @DisplayName("E2E 2: Control de acceso RBAC en eliminación (DELETE /api/reportes/{id}) exclusivo para ROLE_ADMIN y liberación de Aula")
     void debePermitirEliminacionSoloAAdminYLiberarAulaAsociada() throws Exception {
-        // 1. Registrar reporte de prioridad ALTA en LAB-302
+
         String crearJson = """
                 {
                     "aulaId": "LAB-302",
@@ -202,23 +190,19 @@ class ReporteEndToEndIntegrationTest {
         Long reporteId = ((Number) JsonPath.read(postResult.getResponse().getContentAsString(), "$.id")).longValue();
         assertEquals("Mantenimiento", aulaRepository.findByCodigoIgnoreCase("LAB-302").orElseThrow().getEstado());
 
-        // 2. Sin token -> 401 Unauthorized
         mockMvc.perform(delete("/api/reportes/" + reporteId))
                 .andExpect(status().isUnauthorized());
 
-        // 3. Con token de TECNICO -> 403 Forbidden (solo ADMIN puede eliminar)
         String tokenTecnico = obtenerTokenJwt("tecnico", "tecnico123");
         mockMvc.perform(delete("/api/reportes/" + reporteId)
                         .header("Authorization", "Bearer " + tokenTecnico))
                 .andExpect(status().isForbidden());
 
-        // 4. Con token de ADMIN -> 204 No Content
         String tokenAdmin = obtenerTokenJwt("admin", "admin123");
         mockMvc.perform(delete("/api/reportes/" + reporteId)
                         .header("Authorization", "Bearer " + tokenAdmin))
                 .andExpect(status().isNoContent());
 
-        // 5. Verificar que ya no existe en BD y que LAB-302 volvió a "Disponible"
         assertFalse(reporteRepository.existsById(reporteId));
         assertEquals("Disponible", aulaRepository.findByCodigoIgnoreCase("LAB-302").orElseThrow().getEstado());
     }

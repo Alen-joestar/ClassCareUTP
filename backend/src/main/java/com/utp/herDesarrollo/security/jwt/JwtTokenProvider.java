@@ -17,10 +17,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Componente para la generación, firma y validación criptográfica de tokens JWT (JJWT).
- * Provee extracción de subject (usuario) y autoridades asignadas.
- */
 @Component
 public class JwtTokenProvider {
 

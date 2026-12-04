@@ -11,8 +11,7 @@
 </head>
 <body>
 
-    <!-- Encabezado Institucional Unificado -->
-    <header class="campus-header">
+        <header class="campus-header">
         <div class="campus-brand">
             <div class="campus-brand__logo" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -41,11 +40,9 @@
         </nav>
     </header>
 
-    <!-- Contenido Principal -->
-    <main id="main-content" class="campus-layout">
+        <main id="main-content" class="campus-layout">
 
-        <!-- Sección Informativa del Módulo -->
-        <section class="campus-intro" aria-labelledby="intro-title">
+                <section class="campus-intro" aria-labelledby="intro-title">
             <h2 id="intro-title" class="campus-intro__title">Módulo de Reportes de Incidencias</h2>
             <p class="campus-intro__text">
                 Canal centralizado para el reporte oportuno de averías e incidencias en aulas y laboratorios universitarios.
@@ -53,8 +50,7 @@
             </p>
         </section>
 
-        <!-- Sección de Registro de Incidencias -->
-        <section class="campus-card" aria-labelledby="form-title">
+                <section class="campus-card" aria-labelledby="form-title">
             <h2 id="form-title" class="campus-card__title">Registrar Nueva Incidencia</h2>
             <p class="campus-card__instruction">Complete los campos requeridos para notificar al equipo de mantenimiento del campus.</p>
 
@@ -62,8 +58,7 @@
                 <fieldset class="campus-fieldset">
                     <legend class="campus-legend">Datos de la Incidencia</legend>
 
-                    <!-- Campo Aula -->
-                    <p class="form-group">
+                                        <p class="form-group">
                         <label for="aulaId" class="form-label">
                             Código del Aula <span class="form-required" aria-hidden="true">*</span>
                         </label>
@@ -84,8 +79,7 @@
                         <small id="aulaId-help" class="form-help">Seleccione o escriba un aula registrada en el campus.</small>
                     </p>
 
-                    <!-- Campo Tipo de Problema -->
-                    <p class="form-group">
+                                        <p class="form-group">
                         <label for="tipoProblema" class="form-label">
                             Tipo de Problema <span class="form-required" aria-hidden="true">*</span>
                         </label>
@@ -100,8 +94,7 @@
                         <small id="tipoProblema-help" class="form-help">Clasificación técnica para asignación del personal especializado.</small>
                     </p>
 
-                    <!-- Campo Prioridad -->
-                    <p class="form-group">
+                                        <p class="form-group">
                         <label for="prioridad" class="form-label">
                             Nivel de Prioridad <span class="form-required" aria-hidden="true">*</span>
                         </label>
@@ -114,8 +107,7 @@
                         <small id="prioridad-help" class="form-help">Determina el tiempo límite de atención por el equipo técnico.</small>
                     </p>
 
-                    <!-- Campo Descripción -->
-                    <p class="form-group form-group--full">
+                                        <p class="form-group form-group--full">
                         <label for="descripcion" class="form-label">
                             Descripción Detallada <span class="form-required" aria-hidden="true">*</span>
                         </label>
@@ -132,8 +124,7 @@
                         <small id="descripcion-help" class="form-help">Mínimo 10 caracteres y máximo 255 caracteres.</small>
                     </p>
 
-                    <!-- Botones de Acción -->
-                    <p class="form-actions form-group--full">
+                                        <p class="form-actions form-group--full">
                         <button type="submit" class="btn btn--primary" id="btn-submit">
                             Registrar Incidencia
                         </button>
@@ -145,8 +136,7 @@
             </form>
         </section>
 
-        <!-- Sección de Filtros de Búsqueda -->
-        <section class="campus-card" aria-labelledby="filter-title">
+                <section class="campus-card" aria-labelledby="filter-title">
             <h2 id="filter-title" class="campus-card__title">Consultar Incidencias</h2>
             <p class="campus-card__instruction">Filtre las incidencias por código de aula para verificar el historial o avance.</p>
             <form id="form-filtro" class="filter-inline">
@@ -161,14 +151,12 @@
             </form>
         </section>
 
-        <!-- Tablero de Incidencias -->
-        <section class="campus-card" aria-labelledby="board-title">
+                <section class="campus-card" aria-labelledby="board-title">
             <h2 id="board-title" class="campus-card__title">Historial de Incidencias Registradas</h2>
             <p class="campus-card__instruction">Incidencias reportadas en el campus clasificadas por severidad operativa.</p>
 
             <div class="campus-grid" id="contenedor-reportes" aria-live="polite">
-                <!-- Tarjeta 1 -->
-                <article class="item-card item-card--alta">
+                                <article class="item-card item-card--alta">
                     <header class="item-card__header">
                         <span class="badge badge--alta">Prioridad Alta</span>
                         <span class="badge badge--pendiente">Pendiente</span>
@@ -184,8 +172,7 @@
                     </footer>
                 </article>
 
-                <!-- Tarjeta 2 -->
-                <article class="item-card item-card--media">
+                                <article class="item-card item-card--media">
                     <header class="item-card__header">
                         <span class="badge badge--media">Prioridad Media</span>
                         <span class="badge badge--en-atencion">En Atención</span>
@@ -201,8 +188,7 @@
                     </footer>
                 </article>
 
-                <!-- Tarjeta 3 -->
-                <article class="item-card item-card--baja">
+                                <article class="item-card item-card--baja">
                     <header class="item-card__header">
                         <span class="badge badge--baja">Prioridad Baja</span>
                         <span class="badge badge--resuelto">Resuelto</span>
@@ -222,8 +208,7 @@
 
     </main>
 
-    <!-- Pie de Página Institucional Unificado -->
-    <footer class="campus-footer">
+        <footer class="campus-footer">
         <div class="footer-content">
             <p><strong>ClassCare Campus</strong> &copy; 2026 Universidad Tecnológica del Perú (UTP).</p>
             <p>Plataforma Integrada de Mantenimiento y Aulas Universitarias | APF2</p>

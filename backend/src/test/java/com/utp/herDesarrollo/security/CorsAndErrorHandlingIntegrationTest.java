@@ -15,9 +15,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Pruebas de Integración de Políticas CORS y Manejo Estandarizado de Errores (Semana 16).
- */
 @SpringBootTest
 @DisplayName("Semana 16 - Políticas CORS (Angular localhost:4200) y Manejo Global de Errores")
 class CorsAndErrorHandlingIntegrationTest {

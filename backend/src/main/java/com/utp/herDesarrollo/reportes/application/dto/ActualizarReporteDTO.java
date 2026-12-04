@@ -4,9 +4,6 @@ import com.utp.herDesarrollo.reportes.domain.model.EstadoReporte;
 import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 import com.utp.herDesarrollo.reportes.domain.model.TipoProblema;
 
-/**
- * DTO para la actualización de estado y detalles de una incidencia.
- */
 public class ActualizarReporteDTO {
 
     private String descripcion;

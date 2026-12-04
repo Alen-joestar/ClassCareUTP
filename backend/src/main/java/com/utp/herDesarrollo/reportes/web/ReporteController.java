@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Controlador REST para la gestión de incidencias en aulas universitarias.
- * Expone endpoints REST bajo /api/reportes con soporte para filtrado avanzado JPQL.
- */
 @RestController
 @RequestMapping("/api/reportes")
 public class ReporteController {
@@ -25,9 +21,6 @@ public class ReporteController {
         this.reporteService = reporteService;
     }
 
-    /**
-     * GET /api/reportes : Listar incidencias con soporte opcional para filtros avanzados en JPQL (?aulaId=...&prioridad=...).
-     */
     @GetMapping
     public ResponseEntity<List<ReporteResponseDTO>> listarTodos(
             @RequestParam(required = false) String aulaId,
@@ -40,45 +33,30 @@ public class ReporteController {
         return ResponseEntity.ok(reportes);
     }
 
-    /**
-     * GET /api/reportes/{id} : Consultar una incidencia específica por ID.
-     */
     @GetMapping("/{id}")
     public ResponseEntity<ReporteResponseDTO> buscarPorId(@PathVariable Long id) {
         ReporteResponseDTO reporte = reporteService.buscarPorId(id);
         return ResponseEntity.ok(reporte);
     }
 
-    /**
-     * GET /api/reportes/aula/{aulaId} : Consultar incidencias asociadas a un aula.
-     */
     @GetMapping("/aula/{aulaId}")
     public ResponseEntity<List<ReporteResponseDTO>> listarPorAula(@PathVariable String aulaId) {
         List<ReporteResponseDTO> reportes = reporteService.listarPorAulaId(aulaId);
         return ResponseEntity.ok(reportes);
     }
 
-    /**
-     * POST /api/reportes : Registrar nuevo problema/incidencia.
-     */
     @PostMapping
     public ResponseEntity<ReporteResponseDTO> crearReporte(@RequestBody CrearReporteDTO dto) {
         ReporteResponseDTO creado = reporteService.crearReporte(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
-    /**
-     * PUT /api/reportes/{id} : Actualizar estado o detalles de la incidencia.
-     */
     @PutMapping("/{id}")
     public ResponseEntity<ReporteResponseDTO> actualizarReporte(@PathVariable Long id, @RequestBody ActualizarReporteDTO dto) {
         ReporteResponseDTO actualizado = reporteService.actualizarReporte(id, dto);
         return ResponseEntity.ok(actualizado);
     }
 
-    /**
-     * DELETE /api/reportes/{id} : Eliminar un reporte por ID (Solo rol ADMIN).
-     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarReporte(@PathVariable Long id) {
         reporteService.eliminarReporte(id);

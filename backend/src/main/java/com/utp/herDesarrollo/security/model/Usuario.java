@@ -3,10 +3,6 @@ package com.utp.herDesarrollo.security.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/**
- * Entidad JPA que representa a un usuario registrado en ClassCare Campus.
- * Soporta autenticación JWT real y control de acceso basado en roles (RBAC).
- */
 @Entity
 @Table(name = "usuarios")
 public class Usuario {

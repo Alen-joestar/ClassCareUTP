@@ -1,7 +1,6 @@
 <section class="m3-atenciones-page">
 
-  <!-- Bloque Hero Marino Institucional con KPIs Interactivos (Unificado con Reportes) -->
-  <header class="hero-banner">
+    <header class="hero-banner">
     <div class="hero-copy">
       <h2 class="hero-title">Bandeja de Atenciones Técnicas</h2>
       <p class="hero-subtitle">
@@ -9,8 +8,7 @@
       </p>
     </div>
 
-    <!-- Tiras de KPIs Reactivos -->
-    <div class="kpi-strip" role="toolbar" aria-label="Filtros rápidos por estado de atención">
+        <div class="kpi-strip" role="toolbar" aria-label="Filtros rápidos por estado de atención">
       <button
         type="button"
         class="kpi-tile"
@@ -78,8 +76,7 @@
     </div>
   }
 
-  <!-- Bandeja de Entrada / Triaje de Reportes del Campus (Rediseñada con Tickets de Despacho M3) -->
-  @if (reportesPendientes().length > 0) {
+    @if (reportesPendientes().length > 0) {
     <section class="triage-panel" aria-label="Reportes del campus pendientes de asignación técnica">
       <div class="triage-header">
         <div class="triage-title-group">
@@ -141,8 +138,7 @@
     </section>
   }
 
-  <!-- Barra de Filtros Tonal M3 en 1 Sola Fila con Menú Desplegable de Técnico -->
-  <section class="filter-bar" aria-label="Controles de búsqueda y filtros técnicos">
+    <section class="filter-bar" aria-label="Controles de búsqueda y filtros técnicos">
     <div class="m3-input-box">
       <mat-icon class="filter-icon" aria-hidden="true">search</mat-icon>
       <input
@@ -155,8 +151,7 @@
       />
     </div>
 
-    <!-- Botón Desplegable para Filtrar por Técnico (Sin generar segunda fila) -->
-    <div class="filter-dropdown-wrapper">
+        <div class="filter-dropdown-wrapper">
       <button
         type="button"
         class="m3-btn-filter"
@@ -247,8 +242,7 @@
     }
   </section>
 
-  <!-- Franja de Filtros Rápidos por Urgencia y Alerta SLA -->
-  <div class="quick-filter-strip" role="toolbar" aria-label="Filtros rápidos por urgencia y estado SLA">
+    <div class="quick-filter-strip" role="toolbar" aria-label="Filtros rápidos por urgencia y estado SLA">
     <div class="qf-group">
       <button
         type="button"
@@ -310,22 +304,19 @@
     </span>
   </div>
 
-  <!-- Cuadrícula de Órdenes de Intervención Técnica (Chasis Articulado en 2 Módulos con Cintura Retraída y Pinza Superior) -->
-  <section class="cards-grid" aria-live="polite">
+    <section class="cards-grid" aria-live="polite">
     @for (atencion of filteredAtenciones(); track atencion.id) {
       <article
         class="workorder-card"
         [attr.data-estado]="atencion.estado">
 
-        <!-- Pinza Superior de Portapapeles Técnico -->
-        <div class="clipboard-clamp-row" aria-hidden="true">
+                <div class="clipboard-clamp-row" aria-hidden="true">
           <div class="clipboard-clamp">
             <span class="clamp-bar"></span>
           </div>
         </div>
 
-        <!-- MÓDULO SUPERIOR: Cabezal de Despacho de la Orden -->
-        <header class="workorder-upper-block">
+                <header class="workorder-upper-block">
           <div class="workorder-id-group">
             <span class="workorder-badge">
               <span>ORDEN #{{ formatCount(atencion.id) }}</span>
@@ -351,8 +342,7 @@
           </div>
         </header>
 
-        <!-- CINTURA RETRAÍDA (PUENTE ARTICULADO): Trazabilidad de 3 Pasos -->
-        <div class="workorder-recessed-neck" role="region" aria-label="Trazabilidad de 3 etapas">
+                <div class="workorder-recessed-neck" role="region" aria-label="Trazabilidad de 3 etapas">
           <div class="trace-steps-pill">
             <span class="trace-node" [class.done]="getPasoActivo(atencion.estado) >= 1" [class.current]="getPasoActivo(atencion.estado) === 1">
               1. Asignado
@@ -370,11 +360,9 @@
           <span class="phase-counter-tag">FASE {{ getPasoActivo(atencion.estado) }}/3</span>
         </div>
 
-        <!-- MÓDULO INFERIOR: Especialista, Bitácora y Acciones -->
-        <div class="workorder-lower-block">
+                <div class="workorder-lower-block">
           <div class="workorder-body">
-            <!-- Ficha de Especialista Asignado -->
-            <div class="specialist-bar">
+                        <div class="specialist-bar">
               <div class="specialist-box">
                 <span class="specialist-avatar">
                   <mat-icon aria-hidden="true">engineering</mat-icon>
@@ -399,8 +387,7 @@
               </span>
             </div>
 
-            <!-- Bitácora Técnica de Campo (Logbook) -->
-            <div class="workorder-logbook">
+                        <div class="workorder-logbook">
               <div class="logbook-header">
                 <span class="logbook-title">
                   <mat-icon aria-hidden="true">assignment</mat-icon>
@@ -418,8 +405,7 @@
             </div>
           </div>
 
-          <!-- Pie de Orden Técnica: Tiempos de Intervención + Botón de Protocolo -->
-          <footer class="workorder-footer">
+                    <footer class="workorder-footer">
             <div class="time-track">
               <span class="time-entry">
                 <mat-icon aria-hidden="true">schedule</mat-icon>
@@ -505,19 +491,16 @@
     }
   </section>
 
-  <!-- Modal Diálogo de Resolución Técnica (Chasis Articulado con Pinza Superior y Cintura Retraída) -->
-  @if (mostrarModalResolucion()) {
+    @if (mostrarModalResolucion()) {
     <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-res-title" (click)="cerrarModalResolucion()">
       <div class="modal-workorder-wrap" data-modal-theme="resolve" (click)="$event.stopPropagation()">
-        <!-- Pinza Superior de Portapapeles Técnico -->
-        <div class="clipboard-clamp-row" aria-hidden="true">
+                <div class="clipboard-clamp-row" aria-hidden="true">
           <div class="clipboard-clamp">
             <span class="clamp-bar"></span>
           </div>
         </div>
 
-        <!-- Módulo Superior del Modal -->
-        <header class="workorder-upper-block modal-upper-block">
+                <header class="workorder-upper-block modal-upper-block">
           <div class="modal-header-left">
             <span class="workorder-badge">
               ORDEN #{{ formatCount(atencionSeleccionada()?.id || 0) }}
@@ -534,8 +517,7 @@
           </button>
         </header>
 
-        <!-- Cintura Retraída del Modal: Trazabilidad de 3 Pasos -->
-        <div class="workorder-recessed-neck">
+                <div class="workorder-recessed-neck">
           <div class="trace-steps-pill">
             <span class="trace-node done">1. Asignado</span>
             <span class="trace-sep">&bull;</span>
@@ -546,8 +528,7 @@
           <span class="phase-counter-tag">FASE 3/3 &bull; RESOLUCIÓN</span>
         </div>
 
-        <!-- Módulo Inferior del Modal -->
-        <div class="workorder-lower-block modal-lower-block">
+                <div class="workorder-lower-block modal-lower-block">
           <div class="modal-body">
             @if (errorResolucion()) {
               <div class="modal-error-box" role="alert">
@@ -610,8 +591,7 @@
               </div>
             </div>
 
-            <!-- Evidencia Fotográfica Opcional de Solución -->
-            <div class="form-group">
+                        <div class="form-group">
               <div class="form-label-row">
                 <label for="resolucion-foto" class="form-label">Evidencia Fotográfica de Solución (Opcional)</label>
                 <span class="form-hint">JPG/PNG/WebP • Compresión automática</span>
@@ -680,19 +660,16 @@
     </div>
   }
 
-  <!-- Modal Diálogo de Nueva Orden de Atención (Chasis Articulado con Pinza Superior y Cintura Retraída) -->
-  @if (mostrarModalNueva()) {
+    @if (mostrarModalNueva()) {
     <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-nueva-title" (click)="cerrarModalNueva()">
       <div class="modal-workorder-wrap" data-modal-theme="new" (click)="$event.stopPropagation()">
-        <!-- Pinza Superior de Portapapeles Técnico -->
-        <div class="clipboard-clamp-row" aria-hidden="true">
+                <div class="clipboard-clamp-row" aria-hidden="true">
           <div class="clipboard-clamp">
             <span class="clamp-bar"></span>
           </div>
         </div>
 
-        <!-- Módulo Superior del Modal -->
-        <header class="workorder-upper-block modal-upper-block">
+                <header class="workorder-upper-block modal-upper-block">
           <div class="modal-header-left">
             <span class="workorder-badge">
               DESPACHO
@@ -707,8 +684,7 @@
           </button>
         </header>
 
-        <!-- Cintura Retraída del Modal: Trazabilidad de 3 Pasos -->
-        <div class="workorder-recessed-neck">
+                <div class="workorder-recessed-neck">
           <div class="trace-steps-pill">
             <span class="trace-node current">1. Asignación</span>
             <span class="trace-sep">&bull;</span>
@@ -719,8 +695,7 @@
           <span class="phase-counter-tag">FASE 1/3 &bull; NUEVA ORDEN</span>
         </div>
 
-        <!-- Módulo Inferior del Modal -->
-        <div class="workorder-lower-block modal-lower-block">
+                <div class="workorder-lower-block modal-lower-block">
 
           <div class="modal-body">
             @if (errorNueva()) {
@@ -829,8 +804,7 @@
     </div>
   }
 
-  <!-- Modal de Ficha Técnica / Acta de Conformidad Institucional UTP (Opción 2) -->
-  @if (mostrarModalFicha()) {
+    @if (mostrarModalFicha()) {
     @if (atencionFicha(); as atencionActual) {
       <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ficha-title" (click)="cerrarModalFicha()">
         <div class="modal-card modal-card--ficha printable-sheet" (click)="$event.stopPropagation()">
@@ -858,8 +832,7 @@
           </header>
 
           <div class="ficha-body">
-            <!-- Cuadrícula de Datos Oficiales -->
-            <div class="ficha-grid">
+                        <div class="ficha-grid">
               <div class="ficha-cell">
                 <span class="cell-label">Ambiente Académico</span>
                 <strong class="cell-val">Aula {{ atencionActual.aulaCodigo || 'N/A' }}</strong>
@@ -900,8 +873,7 @@
               </div>
             </div>
 
-            <!-- Dictamen y Diagnóstico Técnico -->
-            <div class="ficha-dictamen">
+                        <div class="ficha-dictamen">
               <span class="dictamen-label">DICTAMEN TÉCNICO Y ACCIONES REALIZADAS</span>
               <div class="dictamen-box">
                 <p>{{ atencionActual.observaciones || 'Inspección de diagnóstico y verificación técnica ejecutada en el ambiente.' }}</p>
@@ -917,8 +889,7 @@
               </div>
             }
 
-            <!-- Declaración de Conformidad y Sellos -->
-            <div class="ficha-signatures">
+                        <div class="ficha-signatures">
               <div class="signature-box">
                 <div class="signature-line"></div>
                 <span class="sig-name">{{ atencionActual.tecnicoEncargado }}</span>

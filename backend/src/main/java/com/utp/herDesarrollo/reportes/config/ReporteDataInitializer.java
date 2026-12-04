@@ -15,9 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Carga datos de demostración únicamente cuando se habilita explícitamente.
- */
 @Component
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 public class ReporteDataInitializer implements CommandLineRunner {

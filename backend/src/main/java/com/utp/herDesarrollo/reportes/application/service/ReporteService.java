@@ -7,9 +7,6 @@ import com.utp.herDesarrollo.reportes.domain.model.Prioridad;
 
 import java.util.List;
 
-/**
- * Contrato del servicio para la gestión de incidencias/reportes.
- */
 public interface ReporteService {
 
     ReporteResponseDTO crearReporte(CrearReporteDTO dto);

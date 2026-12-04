@@ -52,7 +52,6 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
     reporteService = TestBed.inject(ReporteService);
     httpMock = TestBed.inject(HttpTestingController);
 
-    // Drenar el canje inicial de DEMO_JWT y la carga de técnicos en AuthService
     const loginInicialReqs = httpMock.match('/api/auth/login');
     for (const req of loginInicialReqs) {
       req.flush({
@@ -67,7 +66,6 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
       req.flush([]);
     }
 
-    // Drenar las 2 peticiones iniciales del constructor de ReporteService
     const reqReportesInicial = httpMock.expectOne('/api/reportes');
     reqReportesInicial.flush(reportesMockBackend);
 
@@ -116,7 +114,6 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
       fechaRegistro: '2026-10-30T10:00:00'
     });
 
-    // Al crear un reporte se refresca también el catálogo de aulas
     const aulasRefresh = httpMock.expectOne('/api/aulas');
     aulasRefresh.flush([]);
 
@@ -126,7 +123,7 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
   });
 
   it('debe inyectar automáticamente Authorization: Bearer <token> en PUT y DELETE tras autenticar con AuthService', () => {
-    // 1. Login contra /api/auth/login
+
     const tokenRealSimulado =
       'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZWNuaWNvIiwicm9sZXMiOlsiUk9MRV9URUNOSUNPIl19.signature';
 
@@ -138,7 +135,6 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
     expect(authService.autenticado()).toBe(true);
     expect(authService.puedeActualizarReportes()).toBe(true);
 
-    // 2. Actualizar estado (PUT /api/reportes/1) -> debe llevar cabecera Authorization: Bearer
     reporteService.actualizarEstado(1, 'EN_ATENCION').subscribe();
 
     const putReq = httpMock.expectOne('/api/reportes/1');

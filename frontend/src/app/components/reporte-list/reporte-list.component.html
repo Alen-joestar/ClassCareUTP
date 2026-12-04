@@ -1,7 +1,6 @@
 <section class="m3-reportes-page">
 
-  <!-- Bloque Hero Marino Institucional con KPIs Interactivos -->
-  <header class="hero-banner">
+    <header class="hero-banner">
     <div class="hero-copy">
       <h2 class="hero-title">Reportes de Inspección de Aulas</h2>
       <p class="hero-subtitle">
@@ -60,9 +59,7 @@
     </div>
   </header>
 
-
-  <!-- Mejora 3: Barra Analítica de Distribución por Categoría y Tasa de Resolución (%) — Exclusiva para Técnicos y Administradores -->
-  @if (authService.puedeActualizarReportes()) {
+    @if (authService.puedeActualizarReportes()) {
     <section class="analytics-strip" aria-label="Indicadores analíticos por categoría y tasa de resolución">
       <div class="analytics-rate-box">
         <div class="rate-top-row">
@@ -99,12 +96,10 @@
     </section>
   }
 
-  <!-- Mensaje de error de sincronización -->
-  @if (errorCarga(); as error) {
+    @if (errorCarga(); as error) {
     <div class="sync-error-banner" role="alert">{{ error }}</div>
   }
 
-  <!-- Barra de Filtros Tonal M3 -->
 
   <div class="filter-bar">
     <div class="m3-input-box">
@@ -118,8 +113,7 @@
       />
     </div>
 
-    <!-- Botón único de Filtros con Menú Desplegable (Incluye Mis Reportes, Archivo de Resueltos y Restablecer) -->
-    <div class="filter-dropdown-wrapper">
+        <div class="filter-dropdown-wrapper">
       <button
         type="button"
         class="m3-btn-filter"
@@ -243,8 +237,7 @@
       </button>
     }
 
-    <!-- Herramientas Ejecutivas (Tabla y Exportar CSV) — Exclusivas para Técnicos y Administradores -->
-    @if (authService.puedeActualizarReportes()) {
+        @if (authService.puedeActualizarReportes()) {
       <button
         type="button"
         class="m3-btn-reset"
@@ -283,8 +276,7 @@
     </a>
   </div>
 
-  <!-- Cinta de Estado del Tablero Activo vs. Archivo de Resueltos -->
-  <div class="board-scope-bar">
+    <div class="board-scope-bar">
     @if (ocultarResueltos() && selectedEstado() === '') {
       <span class="scope-info">
         <mat-icon>bolt</mat-icon>
@@ -317,14 +309,12 @@
     }
   </div>
 
-  <!-- Cuadrícula de Expedientes (Folder Tab + Solapa Sólida Semántica) o Tabla Ejecutiva Compacta -->
-  @if (vistaEfectiva() === 'cards') {
+    @if (vistaEfectiva() === 'cards') {
     <section class="cards-grid" aria-live="polite">
       @for (reporte of paginatedReportes(); track reporte.id) {
         <article class="inspection-card" [attr.data-estado]="reporte.estado">
 
-          <!-- Solapa Superior Sólida Semántica (Folder Tab) -->
-          <div class="folder-tab-row">
+                    <div class="folder-tab-row">
             <span class="folder-tab">
               <span>{{ getEstadoLabel(reporte.estado) }}</span>
               <span class="step-dots" aria-hidden="true">
@@ -336,11 +326,9 @@
             <span class="folder-stage-tag">ETAPA {{ getPasoEstado(reporte.estado) }}/3</span>
           </div>
 
-          <!-- Cuerpo del Expediente -->
-          <div class="card-surface">
+                    <div class="card-surface">
             <div>
-              <!-- Cabecera Tonal con Placa de Aula -->
-              <div class="card-header">
+                            <div class="card-header">
                 <div class="room-identity">
                   <span class="room-plaque">{{ reporte.aulaId }}</span>
                   <div>
@@ -355,12 +343,10 @@
                 <span class="ticket-id-tag">#{{ formatCount(reporte.id) }}</span>
               </div>
 
-              <!-- Cuerpo y Franja Unificada Condición + Prioridad + SLA -->
-              <div class="card-body">
+                            <div class="card-body">
                 <p class="card-desc">{{ reporte.descripcion }}</p>
 
-                <!-- Mejora 5 + Evidencia: Fila de SLA y Sello de Evidencia Fotográfica -->
-                <div class="card-badges-row">
+                                <div class="card-badges-row">
                   <span class="sla-badge" [attr.data-sla]="getSlaNivel(reporte.prioridad, reporte.estado)">
                     <mat-icon>{{ getSlaNivel(reporte.prioridad, reporte.estado) === 'critico' ? 'priority_high' : (reporte.estado === 'RESUELTO' ? 'verified' : 'schedule') }}</mat-icon>
                     <span>{{ getSlaEtiqueta(reporte.prioridad, reporte.estado) }}</span>
@@ -386,8 +372,7 @@
               </div>
             </div>
 
-            <!-- Pie Tonal -->
-            <div class="card-footer">
+                        <div class="card-footer">
               <div class="ticket-meta-stack">
                 <time class="ticket-date" [attr.datetime]="reporte.fechaRegistro">
                   REGISTRO: {{ reporte.fechaRegistro | date:'dd MMM yyyy' }}
@@ -529,8 +514,7 @@
     </section>
   }
 
-  <!-- Barra de Paginación Homologada con Aulas (Evita páginas infinitas con 100+ reportes) -->
-  @if (filteredReportes().length > 0) {
+    @if (filteredReportes().length > 0) {
     <nav class="pagination" aria-label="Paginación del tablero de reportes">
       <p class="pagination__summary">
         Mostrando {{ primerResultado() }}–{{ ultimoResultado() }} de {{ filteredReportes().length }} reportes

@@ -71,8 +71,7 @@
             </div>
         </section>
 
-        <!-- CONSULTA Y FILTROS -->
-        <section class="campus-card" aria-labelledby="consulta-title">
+                <section class="campus-card" aria-labelledby="consulta-title">
             <h2 id="consulta-title" class="campus-card__title">
                 Consultar Disponibilidad de Espacios
             </h2>
@@ -142,8 +141,7 @@
             </form>
         </section>
 
-        <!-- FORMULARIO DE ADMINISTRACIÓN -->
-        <section class="campus-card" id="panel-administracion"
+                <section class="campus-card" id="panel-administracion"
                  aria-labelledby="administracion-title" hidden>
 
             <h2 id="administracion-title" class="campus-card__title">
@@ -227,8 +225,7 @@
                role="status" aria-live="polite"></p>
         </section>
 
-        <!-- LISTADO DE AULAS -->
-        <section class="campus-card" aria-labelledby="listado-title">
+                <section class="campus-card" aria-labelledby="listado-title">
             <h2 id="listado-title" class="campus-card__title">
                 Aulas y Laboratorios Registrados
             </h2>
@@ -480,7 +477,6 @@
             const btnConfirmarEliminacion =
                 document.getElementById("btn-confirmar-eliminacion");
 
-
             // ==========================================
             // VARIABLES Y SESIÓN
             // ==========================================
@@ -556,7 +552,6 @@
                        sesion.roles.includes("ROLE_TECNICO");
             }
 
-
             // ==========================================
             // CONTROL DE INTERFAZ Y SESIÓN
             // ==========================================
@@ -627,7 +622,6 @@
                     mostrarMensajeLogin("La sesión se ha cerrado correctamente.");
                 }
             }
-
 
             // ==========================================
             // INICIO DE SESIÓN
@@ -705,7 +699,6 @@
                 }
             });
 
-
             // ==========================================
             // CERRAR SESIÓN
             // ==========================================
@@ -732,7 +725,6 @@
                     modalAcceso.close();
                 }
             });
-
 
             // ==========================================
             // CREACIÓN DE TARJETAS
@@ -891,7 +883,6 @@
                 return tarjeta;
             }
 
-
             // ==========================================
             // FILTROS
             // ==========================================
@@ -966,7 +957,6 @@
                 }
             }
 
-
             // ==========================================
             // MOSTRAR AULAS
             // ==========================================
@@ -994,7 +984,6 @@
 
                 aplicarFiltros();
             }
-
 
             // ==========================================
             // CARGAR AULAS DESDE LA API
@@ -1055,7 +1044,6 @@
                     btnLimpiar.disabled = false;
                 }
             }
-
 
             // ==========================================
             // PREPARAR EDICIÓN DE UN AULA
@@ -1181,7 +1169,6 @@
                 }
             }
 
-
             // ==========================================
             // CANCELAR EDICIÓN
             // ==========================================
@@ -1217,7 +1204,6 @@
                 aulaPendienteEliminar = null;
                 mensajeEliminacion.textContent = "";
             });
-
 
             // ==========================================
             // REGISTRAR Y ACTUALIZAR AULAS
@@ -1371,7 +1357,6 @@
                 }
             });
 
-
             // ==========================================
             // EVENTOS DE CONSULTA Y FILTROS
             // ==========================================
@@ -1431,7 +1416,6 @@
                 aplicarFiltros();
             });
 
-
             inputCodigo.addEventListener(
                 "input",
                 aplicarFiltros
@@ -1453,7 +1437,6 @@
 
                 await cargarAulas();
             });
-
 
             // ==========================================
             // INICIALIZACIÓN

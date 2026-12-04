@@ -67,7 +67,7 @@ class JwtTokenProviderTest {
     @Test
     @DisplayName("Debe retornar false al validar un token expirado")
     void debeRechazarTokenExpirado() {
-        // Provider con expiración de -1000 ms (ya expirado)
+
         JwtTokenProvider providerExpirado = new JwtTokenProvider(secret, -1000);
         String tokenExpirado = providerExpirado.generateToken("alumno", List.of("ROLE_ALUMNO"));
 

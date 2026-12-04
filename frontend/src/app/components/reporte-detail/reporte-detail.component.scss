@@ -1,6 +1,4 @@
-// ==========================================================================
-// ReporteDetailComponent SCSS — Folder Tab + Solapa Sólida Semántica
-// ==========================================================================
+
 
 .m3-detail-page {
   display: flex;
@@ -53,7 +51,6 @@
   letter-spacing: 0.03em;
 }
 
-// Variables dinámicas por estado en el contenedor del detalle
 .detail-folder-wrap[data-estado="PENDIENTE"] {
   --st-color: var(--st-pendiente-main);
 }
@@ -177,7 +174,6 @@
   text-transform: uppercase;
 }
 
-// Stepper Interactivo de 3 Etapas
 .stepper-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -247,7 +243,6 @@
   }
 }
 
-// Cuerpo de 2 Columnas
 .detail-body {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -285,7 +280,6 @@
   gap: 1rem;
 }
 
-// Mejora 4: Caja de Nota Rápida de Seguimiento
 .quick-note-box {
   background-color: var(--impact-bg);
   border: 1px solid var(--impact-border);
@@ -359,7 +353,6 @@
   }
 }
 
-// Tarjeta y Lightbox de Evidencia Fotográfica
 .detail-evidence-card {
   background-color: var(--impact-bg);
   border: 1px solid var(--impact-border);
@@ -530,7 +523,6 @@
   }
 }
 
-// Sección R-1: Trazabilidad y Acta de Intervención Técnica
 .audit-trace-section {
   margin: 0 1.75rem 1.75rem;
   padding: 1.25rem 1.35rem;

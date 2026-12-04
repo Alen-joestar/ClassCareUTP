@@ -1,9 +1,7 @@
 <section class="m3-auth-page">
-  <!-- Contenedor Corporativo de Doble Panel -->
-  <div class="auth-corporate-shell" [class.auth-corporate-shell--admin]="esAdmin()">
+    <div class="auth-corporate-shell" [class.auth-corporate-shell--admin]="esAdmin()">
 
-    <!-- Panel Izquierdo: Identidad Corporativa ClassCare Campus UTP -->
-    <aside class="auth-brand-panel">
+        <aside class="auth-brand-panel">
       <div class="brand-panel-top">
         <a routerLink="/reportes" class="back-campus-pill">
           <mat-icon>arrow_back</mat-icon>
@@ -58,10 +56,8 @@
       }
     </aside>
 
-    <!-- Panel Central: Tarjeta de Login y Registro -->
-    <article class="auth-credential-card">
-      <!-- Pestañas de Modo -->
-      <div class="auth-tabs" role="tablist">
+        <article class="auth-credential-card">
+            <div class="auth-tabs" role="tablist">
         <button
           type="button"
           role="tab"
@@ -89,8 +85,7 @@
         </button>
       </div>
 
-      <!-- MODO 1: INICIAR SESIÓN -->
-      @if (modoActivo() === 'login') {
+            @if (modoActivo() === 'login') {
         <form class="auth-form-body" (ngSubmit)="iniciarSesion()" novalidate>
           <div class="form-section-intro">
             <div class="intro-icon-badge">
@@ -162,8 +157,7 @@
             </button>
           </div>
 
-          <!-- Acordeón Discreto y Oculto por Defecto para Pruebas / Sustentación -->
-          <div class="demo-collapsible-zone">
+                    <div class="demo-collapsible-zone">
             <button
               type="button"
               class="demo-toggle-link"
@@ -227,8 +221,7 @@
         </form>
       }
 
-      <!-- MODO 2: CREAR CUENTA ACADÉMICA (PÚBLICO) O ALTA DE PERSONAL (SOLO ADMIN) -->
-      @if (modoActivo() === 'registro') {
+            @if (modoActivo() === 'registro') {
         <form class="auth-form-body" (ngSubmit)="registrarNuevoUsuario()" novalidate>
           <div class="form-section-intro">
             <div class="intro-icon-badge intro-icon-badge--register">
@@ -330,8 +323,7 @@
             </div>
           </div>
 
-          <!-- Selector de Rol: SOLO visible cuando el usuario actual es ADMINISTRADOR -->
-          @if (esAdmin()) {
+                    @if (esAdmin()) {
             <div class="m3-auth-field-group">
               <span class="m3-auth-label">Rol Operativo Asignado (Exclusivo Administrador) *</span>
               <div class="role-cards-grid">
@@ -395,8 +387,7 @@
       }
     </article>
 
-    <!-- Columna de Directorio: SOLO visible para Administradores autenticados -->
-    @if (esAdmin()) {
+        @if (esAdmin()) {
       <aside class="auth-sidebar-column">
         <div class="campus-directory-card">
           <div class="directory-header">

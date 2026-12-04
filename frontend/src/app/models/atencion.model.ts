@@ -11,7 +11,7 @@ export interface Atencion {
   fechaInicioAtencion?: string | null;
   fechaResolucion?: string | null;
   evidenciaResolucion?: string | null;
-  // Campos enriquecidos para la mesa técnica en campus UTP
+
   aulaCodigo?: string;
   tipoProblema?: string;
   prioridad?: 'ALTA' | 'MEDIA' | 'BAJA';

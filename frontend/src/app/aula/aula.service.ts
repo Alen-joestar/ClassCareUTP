@@ -58,7 +58,7 @@ export class AulaService {
       try {
         localStorage.setItem(AULAS_CACHE_KEY, JSON.stringify(aulas));
       } catch {
-        // Ignorar errores de cuota de almacenamiento
+
       }
     }
   }

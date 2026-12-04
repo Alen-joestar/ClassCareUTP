@@ -36,7 +36,6 @@ export class ReporteDetailComponent {
   readonly notaSeguimiento = signal<string>('');
   readonly guardandoNota = signal<boolean>(false);
 
-  // Reporte reactivo calculado a partir del parámetro de ruta :id y del servicio
   readonly reporte = computed(() => {
     const id = this.reporteId();
     if (id === null || Number.isNaN(id)) {
@@ -45,7 +44,6 @@ export class ReporteDetailComponent {
     return this.reporteService.obtenerPorId(id);
   });
 
-  // Orden de atención técnica vinculada a este reporte (en caso de haber sido asignada en Atenciones)
   readonly atencionVinculada = computed(() => {
     const id = this.reporteId();
     if (id === null || Number.isNaN(id)) {
@@ -71,7 +69,6 @@ export class ReporteDetailComponent {
     this.visorImagenAbierto.set(false);
   }
 
-  // Mejora 4: Anexar Nota Rápida de Seguimiento / Inspección al Diagnóstico
   registrarNotaSeguimiento(): void {
     const actual = this.reporte();
     const texto = this.notaSeguimiento().trim();
@@ -122,7 +119,6 @@ export class ReporteDetailComponent {
       });
   }
 
-  // Mejora 5: Nivel SLA en Detalle
   getSlaDetalle(prioridad: Prioridad, estado: EstadoReporte): string {
     if (estado === 'RESUELTO') return 'SLA Cumplido • Incidencia Cerrada';
     if (estado === 'EN_ATENCION') return 'En Intervención Técnica en Sitio';
@@ -319,7 +315,6 @@ export class ReporteDetailComponent {
       return;
     }
 
-    // Máquina de estados progresiva realista (PENDIENTE -> EN_ATENCION -> RESUELTO)
     if (actual.estado === 'RESUELTO') {
       this.snackBar.open(
         `El Reporte #${this.formatCount(actual.id)} ya fue resuelto y cerrado; no puede retroceder a etapas anteriores.`,

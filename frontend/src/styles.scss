@@ -1,8 +1,5 @@
-// ==========================================================================
-// ClassCare Campus - Sistema de Diseño Material Design 3 Personalizado
-// Marino Institucional & Acero (Día) + Pizarra Técnica (Noche)
-// Geometría Folder-Tab con Solapa Sólida Semántica | Chakra Petch + Inter
-// ==========================================================================
+
+
 @use '@angular/material' as mat;
 
 html {
@@ -22,7 +19,6 @@ html {
   --font-display: 'Chakra Petch', sans-serif;
   --font-body: 'Inter', sans-serif;
 
-  // Modo Día: Marino Institucional & Acero
   --page-bg: #E2E9F2;
   --appbar-bg: #0A1626;
   --appbar-border: rgba(255, 255, 255, 0.08);
@@ -50,13 +46,11 @@ html {
   --btn-bg: #10223A;
   --btn-text: #FFFFFF;
 
-  // Colores de Solapa Sólida Semántica
   --st-pendiente-main: #D97706;
   --st-atencion-main: #2563EB;
   --st-resuelto-main: #059669;
 }
 
-// Modo Nocturno: Pizarra Técnica de Alto Contraste
 body[data-mode="dark"] {
   color-scheme: dark;
 
@@ -91,7 +85,6 @@ body[data-mode="dark"] {
   --st-atencion-main: #2563EB;
   --st-resuelto-main: #059669;
 
-  // Adaptación de variables internas de Angular Material M3 en modo oscuro
   --mat-sys-surface: #111E32;
   --mat-sys-on-surface: #F1F5F9;
   --mat-sys-on-surface-variant: #94A3B8;
@@ -125,7 +118,6 @@ a {
   text-decoration: none;
 }
 
-// Ajustes globales para MatSnackBar con estética técnica
 .mat-mdc-snack-bar-container .mdc-snackbar__surface {
   background-color: #0F172A !important;
   color: #F8FAFC !important;
@@ -134,7 +126,6 @@ a {
   font-family: var(--font-display);
 }
 
-// Reglas Globales de Impresión / Exportación PDF de Actas Técnicas
 @media print {
   @page {
     size: A4 portrait;

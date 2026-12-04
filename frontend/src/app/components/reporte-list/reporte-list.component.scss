@@ -1,6 +1,4 @@
-// ==========================================================================
-// ReporteListComponent SCSS — Folder Tab + Solapa Sólida Semántica
-// ==========================================================================
+
 
 .m3-reportes-page {
   display: flex;
@@ -17,7 +15,6 @@
   font-size: 0.85rem;
 }
 
-// Bloque Hero Marino Institucional (Sin pestaña superior)
 .hero-banner {
   background-color: var(--hero-bg);
   color: #FFFFFF;
@@ -106,7 +103,6 @@
   flex-shrink: 0;
 }
 
-// Franja Analítica de Distribución por Categoría y Tasa de Resolución (Mejora 3)
 .analytics-strip {
   display: grid;
   grid-template-columns: minmax(230px, 0.85fr) 2.5fr;
@@ -246,7 +242,6 @@
   border-radius: 999px;
 }
 
-// Conmutador de Vista (Tarjetas vs. Tabla Ejecutiva)
 .view-mode-switch {
   display: inline-flex;
   background-color: var(--input-bg);
@@ -283,7 +278,6 @@
   }
 }
 
-// Badges de SLA y Evidencia Fotográfica (Mejora 5)
 .card-badges-row {
   display: flex;
   flex-wrap: wrap;
@@ -354,7 +348,6 @@
   }
 }
 
-// Tabla Ejecutiva de Supervisión (Mejora 1)
 .executive-table-card {
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -492,7 +485,6 @@
   }
 }
 
-// Barra de Filtros Tonal
 .filter-bar {
   background-color: var(--filter-bg);
   border: 1px solid var(--card-border);
@@ -684,7 +676,6 @@
   }
 }
 
-// Cinta de Alcance del Tablero (Incidencias Activas vs. Archivo de Resueltos)
 .board-scope-bar {
   display: flex;
   flex-wrap: wrap;
@@ -747,7 +738,6 @@
   }
 }
 
-// Paginación Homologada del Tablero de Reportes
 .pagination {
   margin-top: 1.75rem;
   padding: 0.9rem 1.25rem;
@@ -913,7 +903,6 @@
   }
 }
 
-// Cuadrícula de Tarjetas Folder-Tab
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -940,7 +929,6 @@
   }
 }
 
-// Solapa Superior Sólida Semántica
 .folder-tab-row {
   display: flex;
   align-items: flex-end;
@@ -989,7 +977,6 @@
   letter-spacing: 0.04em;
 }
 
-// Superficie del Expediente
 .card-surface {
   flex: 1;
   background-color: var(--card-bg);
@@ -1082,7 +1069,6 @@
   margin: 0;
 }
 
-// Franja Unificada C.2 (Condición + Prioridad)
 .c2-unified-condition {
   display: flex;
   align-items: center;

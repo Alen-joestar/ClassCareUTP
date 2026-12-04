@@ -1,4 +1,3 @@
-<!-- Material Design 3 Top App Bar — Marino Institucional -->
 <mat-toolbar class="m3-appbar" role="banner">
   <div class="m3-appbar__inner">
     <a routerLink="/reportes" class="campus-brand">
@@ -35,8 +34,7 @@
       </a>
       <app-notification-center />
 
-      <!-- Menú de Cuenta Institucional -->
-      @if (authService.autenticado()) {
+            @if (authService.autenticado()) {
         <div class="jwt-menu-wrapper">
           <button
             type="button"
@@ -117,12 +115,10 @@
   </div>
 </mat-toolbar>
 
-<!-- Contenedor Principal M3 -->
 <main class="m3-main-container">
   <router-outlet />
 </main>
 
-<!-- Pie de Página Institucional -->
 <footer class="m3-footer">
   <div class="m3-footer__inner">
     <span><strong>ClassCare Campus</strong> &mdash; Sistema de Gestión de Infraestructura y Mantenimiento Académico</span>

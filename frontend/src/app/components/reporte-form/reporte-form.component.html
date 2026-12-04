@@ -1,7 +1,6 @@
 <section class="m3-form-page">
 
-  <!-- Barra Superior de Retorno -->
-  <nav class="form-nav-bar" aria-label="Navegación de retorno">
+    <nav class="form-nav-bar" aria-label="Navegación de retorno">
     <a [routerLink]="modoEdicion() ? ['/reportes', reporteEditandoId()] : ['/reportes']" class="m3-btn-back">
       <mat-icon>arrow_back</mat-icon>
       <span>{{ modoEdicion() ? 'Volver al detalle del reporte' : 'Volver al tablero de reportes' }}</span>
@@ -14,8 +13,7 @@
 
   <div class="form-layout-grid">
 
-    <!-- COLUMNA IZQUIERDA: FORMULARIO REACTIVO EN FORMATO REPORTE -->
-    <div class="form-folder-wrap">
+        <div class="form-folder-wrap">
       <div class="folder-tab-row">
         <span class="folder-tab">
           <mat-icon>{{ modoEdicion() ? 'edit_note' : 'note_add' }}</mat-icon>
@@ -36,8 +34,7 @@
 
         <form [formGroup]="reporteForm" (ngSubmit)="onSubmit()" novalidate class="reactive-form">
 
-          <!-- Selección rápida de aula + Input de Código y Ubicación Autocompletada -->
-          <div class="field-group">
+                    <div class="field-group">
             <div class="label-row">
               <label for="aulaIdInput" class="field-label">1. Identificación del Aula o Laboratorio *</label>
               <span class="quick-pick-caption">Aulas frecuentes del campus:</span>
@@ -109,8 +106,7 @@
             </div>
           </div>
 
-          <!-- Categoría Técnica del Problema -->
-          <div class="field-group">
+                    <div class="field-group">
             <label class="field-label">2. Categoría Técnica de la Avería *</label>
             <div class="category-selector-grid" role="radiogroup" aria-label="Categoría técnica">
               @for (cat of categorias; track cat.valor) {
@@ -125,8 +121,7 @@
               }
             </div>
 
-            <!-- Alerta de Validación Nivel 2: Reporte Duplicado Activo -->
-            @if (reporteForm.errors?.['reporteDuplicado']; as dup) {
+                        @if (reporteForm.errors?.['reporteDuplicado']; as dup) {
               <div class="duplicate-alert-box" role="alert">
                 <div class="duplicate-alert-copy">
                   <mat-icon>warning_amber</mat-icon>
@@ -145,8 +140,7 @@
             }
           </div>
 
-          <!-- Nivel de Prioridad e Impacto -->
-          <div class="field-group">
+                    <div class="field-group">
             <label class="field-label">3. Nivel de Prioridad e Impacto Académico *</label>
             <div class="prio-selector-grid" role="radiogroup" aria-label="Nivel de prioridad">
               @for (p of prioridades; track p.valor) {
@@ -163,8 +157,7 @@
             </div>
           </div>
 
-          <!-- Descripción Técnica con Contador de Caracteres Reales (sin espacios extremos) -->
-          <div class="field-group">
+                    <div class="field-group">
             <div class="label-row">
               <label for="descripcionInput" class="field-label">4. Diagnóstico o Descripción del Problema *</label>
               <span
@@ -200,8 +193,7 @@
             }
           </div>
 
-          <!-- 5. Evidencia Fotográfica Opcional de la Avería -->
-          <div class="field-group">
+                    <div class="field-group">
             <div class="label-row">
               <label for="evidenciaFileInput" class="field-label">5. Evidencia Fotográfica de la Avería (Opcional)</label>
               <span class="quick-pick-caption">Formatos JPG, PNG o WebP &bull; Optimización automática</span>
@@ -247,8 +239,7 @@
             }
           </div>
 
-          <!-- Acciones del Formulario -->
-          <div class="form-actions">
+                    <div class="form-actions">
             <button type="button" class="m3-btn-secondary" (click)="limpiarFormulario()">
               <mat-icon>restart_alt</mat-icon>
               <span>{{ modoEdicion() ? 'Restaurar original' : 'Limpiar campos' }}</span>
@@ -266,8 +257,7 @@
       </article>
     </div>
 
-    <!-- COLUMNA DERECHA: VISTA PREVIA EN TIEMPO REAL DEL REPORTE -->
-    <aside class="preview-column" aria-label="Vista previa del reporte">
+        <aside class="preview-column" aria-label="Vista previa del reporte">
       <span class="preview-overline">VISTA PREVIA EN TIEMPO REAL DEL REPORTE</span>
 
       <article class="inspection-card" data-estado="PENDIENTE">

@@ -3,7 +3,6 @@
   flex-direction: column;
 }
 
-// Banners
 .feedback-banner {
   display: flex;
   align-items: center;
@@ -43,7 +42,6 @@
   }
 }
 
-// Hero Marino Institucional (100% Unificado con Reportes)
 .hero-banner {
   background-color: var(--hero-bg);
   color: #FFFFFF;
@@ -146,7 +144,6 @@
   flex-shrink: 0;
 }
 
-// Bandeja de Entrada / Despacho de Reportes (Rediseñada con Tickets Biselados M3)
 .triage-panel {
   background-color: var(--filter-bg);
   border: 1px solid var(--card-border);
@@ -360,7 +357,6 @@
   &:hover { border-color: #38BDF8; color: var(--text-main); }
 }
 
-// Barra de Filtros Tonal M3 en 1 Sola Fila con Menú Desplegable de Técnico
 .filter-bar {
   background-color: var(--filter-bg);
   border: 1px solid var(--card-border);
@@ -620,9 +616,6 @@
   &:hover { opacity: 0.9; }
 }
 
-// Cuadrícula de Órdenes de Intervención Técnica
-// Silueta Externa Propia: Chasis Articulado en 2 Módulos con Cintura Retraída (16px) y Pinza de Portapapeles.
-// No es un cuadrado/rectángulo simple, ni una carpeta (Reportes), ni una placa diagonal (Aulas).
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
@@ -649,7 +642,6 @@
   }
 }
 
-// Pinza Superior Central de Portapapeles Técnico
 .clipboard-clamp-row {
   display: flex;
   justify-content: center;
@@ -676,7 +668,6 @@
   background-color: var(--st-color);
 }
 
-// MÓDULO SUPERIOR: Cabezal de Despacho Independiente
 .workorder-upper-block {
   background-color: var(--card-header-bg);
   border: 1px solid var(--card-border);
@@ -722,8 +713,6 @@
   transform: rotate(45deg);
 }
 
-// CINTURA RETRAÍDA (PUENTE ARTICULADO): Entra 18px hacia adentro en ambos costados,
-// rompiendo la silueta rectangular y conectando el Cabezal con la Bitácora.
 .workorder-recessed-neck {
   margin: -1px 18px;
   background-color: var(--impact-bg);
@@ -737,7 +726,6 @@
   z-index: 0;
 }
 
-// MÓDULO INFERIOR: Cuerpo de Bitácora y Pie de Orden
 .workorder-lower-block {
   flex: 1;
   background-color: var(--card-bg);
@@ -930,7 +918,6 @@
   white-space: nowrap;
 }
 
-// Bitácora Técnica de Campo (Logbook)
 .workorder-logbook {
   background-color: var(--impact-bg);
   border: 1px solid var(--impact-border);
@@ -1072,7 +1059,6 @@
   }
 }
 
-// Modales M3 con Geometría Espejo de Orden Técnica (Talón Biselado Derecho)
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1423,9 +1409,6 @@
 
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-// =============================================================================
-// OPCIÓN 3: Badges de Urgencia y Rastreo SLA
-// =============================================================================
 .urgency-pill {
   display: inline-flex;
   align-items: center;
@@ -1508,7 +1491,6 @@
   }
 }
 
-// Botón para Ficha Técnica
 .btn-action--doc {
   background-color: rgba(59, 130, 246, 0.12);
   color: #3b82f6;
@@ -1520,9 +1502,6 @@
   }
 }
 
-// =============================================================================
-// OPCIÓN 2: Modal de Ficha Técnica / Acta Institucional UTP
-// =============================================================================
 .modal-card--ficha {
   max-width: 680px;
   width: 95vw;
@@ -1915,7 +1894,6 @@
   img { max-width: 100%; max-height: 220px; border-radius: 6px; object-fit: contain; }
 }
 
-// Reglas de impresión para generar acta A4 oficial limpia
 @media print {
   body * {
     visibility: hidden !important;

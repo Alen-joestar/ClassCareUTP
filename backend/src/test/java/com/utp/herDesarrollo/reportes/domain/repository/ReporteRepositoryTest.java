@@ -18,10 +18,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Pruebas de integración para validar la persistencia real de la entidad Reporte
- * mediante Spring Data JPA y Hibernate (ejecutado con H2 en perfil de prueba).
- */
 @SpringBootTest
 @Transactional
 @DisplayName("Pruebas de Integración JPA y JPQL - ReporteRepository (Semana 6 y 7)")

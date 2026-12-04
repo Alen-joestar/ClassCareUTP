@@ -1,6 +1,4 @@
-// ==========================================================================
-// ReporteFormComponent SCSS — Formulario Reactivo Folder-Tab + Vista Previa
-// ==========================================================================
+
 
 .m3-form-page {
   display: flex;
@@ -64,7 +62,6 @@
   }
 }
 
-// Solapa Superior del Formulario
 .folder-tab-row {
   display: flex;
   align-items: flex-end;
@@ -400,7 +397,6 @@
   margin-top: 0.25rem;
 }
 
-// Selector de Categorías
 .category-selector-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
@@ -444,7 +440,6 @@
   }
 }
 
-// Selector de Prioridades
 .prio-selector-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -555,7 +550,6 @@
   }
 }
 
-// Columna de Vista Previa en Tiempo Real
 .preview-column {
   position: sticky;
   top: 92px;
@@ -754,7 +748,6 @@
   }
 }
 
-// Carga y Previsualización de Evidencia Fotográfica Opcional
 .sr-only-file {
   display: none;
 }
