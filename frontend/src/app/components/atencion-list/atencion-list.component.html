@@ -452,8 +452,9 @@
                 <button
                   type="button"
                   class="btn-action btn-action--start"
+                  [disabled]="!puedeGestionarAtencion(atencion)"
                   (click)="iniciarAtencion(atencion)"
-                  title="Comenzar inspección técnica en el aula">
+                  [title]="puedeGestionarAtencion(atencion) ? 'Comenzar inspección técnica en el aula' : 'Solo el técnico encargado o un administrador puede iniciar esta atención'">
                   <mat-icon>play_arrow</mat-icon>
                   <span>Iniciar Atención</span>
                 </button>
@@ -463,8 +464,9 @@
                 <button
                   type="button"
                   class="btn-action btn-action--resolve"
+                  [disabled]="!puedeGestionarAtencion(atencion)"
                   (click)="abrirModalResolucion(atencion)"
-                  title="Registrar diagnóstico de solución y certificar aula">
+                  [title]="puedeGestionarAtencion(atencion) ? 'Registrar diagnóstico de solución y certificar aula' : 'Solo el técnico encargado o un administrador puede resolver esta atención'">
                   <mat-icon>task_alt</mat-icon>
                   <span>Resolver Caso</span>
                 </button>

@@ -139,6 +139,15 @@ export class AtencionListComponent {
     return this.authService.puedeActualizarReportes();
   });
 
+  puedeGestionarAtencion(atencion: Atencion): boolean {
+    if (!this.puedeGestionar()) {
+      return false;
+    }
+
+    const roles = this.authService.sesion()?.roles ?? [];
+    return roles.includes('ROLE_ADMIN') || this.esMiAtencion(atencion);
+  }
+
   // Lista filtrada reactiva en tiempo real (por texto, estado, técnico, prioridad y alerta SLA)
   readonly filteredAtenciones = computed(() => {
     const query = this.searchQuery().trim().toUpperCase();

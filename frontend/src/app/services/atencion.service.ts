@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, switchMap, tap, throwError } from 'rxjs';
 import {
   ActualizarEstadoPayload,
@@ -88,6 +88,12 @@ export class AtencionService {
   constructor() {
     this.cargarAtenciones().subscribe();
     this.cargarReportesPendientes().subscribe();
+
+    effect(() => {
+      if (this.reporteService.reportes().length > 0) {
+        this.sincronizarMetadatosDesdeReportes();
+      }
+    });
   }
 
   /**
@@ -368,6 +374,28 @@ export class AtencionService {
       tipoMantenimiento: meta.tipoMantenimiento || 'CORRECTIVO',
       impactoAcademico: meta.impactoAcademico || 'Seguimiento por mesa técnica'
     };
+  }
+
+  private sincronizarMetadatosDesdeReportes(): void {
+    this.atenciones.update(lista =>
+      lista.map(atencion => {
+        const reporte = this.reporteService.obtenerPorId(atencion.reporteId);
+        if (!reporte) {
+          return atencion;
+        }
+
+        const meta = METADATA_REPORTES[atencion.reporteId] || {};
+        return {
+          ...atencion,
+          aulaCodigo: reporte.aulaId,
+          tipoProblema: reporte.tipoProblema,
+          prioridad: reporte.prioridad,
+          tipoMantenimiento: meta.tipoMantenimiento || atencion.tipoMantenimiento || 'CORRECTIVO',
+          impactoAcademico: meta.impactoAcademico || atencion.impactoAcademico || 'Seguimiento por mesa técnica'
+        };
+      })
+    );
+    this.guardarEnCache(this.atenciones());
   }
 
   private actualizarEnMemoria(actualizada: Atencion): void {
