@@ -70,7 +70,7 @@
                     id="aulaIdInput"
                     type="text"
                     formControlName="aulaId"
-                    placeholder="Pabellón (A-E o LAB) + Piso + Aula"
+                    placeholder="Código registrado en Aulas (ej. A-101, LAB-302, F-101)"
                     autocomplete="off"
                     [readonly]="modoEdicion()"
                   />
@@ -80,8 +80,10 @@
                   <div class="error-msg" role="alert">
                     @if (f.aulaId.errors?.['required']) {
                       <span>El código del aula es obligatorio.</span>
+                    } @else if (f.aulaId.errors?.['maxlength']) {
+                      <span>El código del aula no puede superar 30 caracteres.</span>
                     } @else if (f.aulaId.errors?.['formatoAulaCampus']) {
-                      <span>Formato inválido. Usa Pabellón (A–E o LAB) + guion + 3 dígitos de piso/aula (ej. A-101, B-204, LAB-302).</span>
+                      <span>Formato inválido. Selecciona un aula del catálogo o ingresa un código válido (ej. A-101, LAB-302, AUD-01).</span>
                     }
                   </div>
                 }

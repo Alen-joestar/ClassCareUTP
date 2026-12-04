@@ -77,11 +77,9 @@ public class SecurityConfig {
                         // Eliminación de reportes: exclusivamente administrador
                         .requestMatchers(HttpMethod.DELETE, "/api/reportes/**").hasRole("ADMIN")
 
-                        // Módulo de Atenciones: consulta y registro libre
+                        // Módulo de Atenciones: consulta pública, registro y actualización restringidos a personal técnico o admin
                         .requestMatchers(HttpMethod.GET, "/api/atenciones/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/atenciones").permitAll()
-
-                        // Módulo de Atenciones: actualización restringida a personal técnico o admin
+                        .requestMatchers(HttpMethod.POST, "/api/atenciones").hasAnyRole("TECNICO", "ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/atenciones/**").hasAnyRole("TECNICO", "ADMIN")
 
                         // Cualquier otra petición requiere autenticación

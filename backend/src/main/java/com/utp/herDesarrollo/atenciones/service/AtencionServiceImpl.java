@@ -26,6 +26,9 @@ import java.util.List;
 @Service
 public class AtencionServiceImpl implements AtencionService {
 
+    private static final int TECNICO_MAX_LONGITUD = 100;
+    private static final int OBSERVACIONES_MAX_LONGITUD = 1000;
+
     private final AtencionRepository atencionRepository;
     private final ReporteRepository reporteRepository;
     private final AulaRepository aulaRepository;
@@ -59,10 +62,26 @@ public class AtencionServiceImpl implements AtencionService {
         if (dto.getTecnicoEncargado() == null || dto.getTecnicoEncargado().isBlank()) {
             throw new ReglaNegocioAtencionException("El nombre del técnico encargado es obligatorio");
         }
+        String tecnicoLimpio = dto.getTecnicoEncargado().trim();
+        if (tecnicoLimpio.length() > TECNICO_MAX_LONGITUD) {
+            throw new ReglaNegocioAtencionException(
+                    "El nombre del técnico encargado no puede superar los " + TECNICO_MAX_LONGITUD + " caracteres");
+        }
+        String observacionesLimpias = dto.getObservaciones() != null ? dto.getObservaciones().trim() : null;
+        if (observacionesLimpias != null && observacionesLimpias.length() > OBSERVACIONES_MAX_LONGITUD) {
+            throw new ReglaNegocioAtencionException(
+                    "Las observaciones no pueden superar los " + OBSERVACIONES_MAX_LONGITUD + " caracteres");
+        }
 
         Reporte reporte = reporteRepository.findById(dto.getReporteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un reporte con ID: " + dto.getReporteId()));
+
+        if (reporte.getEstado() == EstadoReporte.RESUELTO) {
+            throw new ReglaNegocioAtencionException(
+                    "No se puede crear una atención para el reporte #" + dto.getReporteId()
+                            + " porque ya se encuentra resuelto");
+        }
 
         long atencionesActivas = atencionRepository.countByReporte_IdAndEstadoNot(
                 dto.getReporteId(), EstadoAtencion.RESUELTO);
@@ -73,9 +92,9 @@ public class AtencionServiceImpl implements AtencionService {
 
         Atencion nuevaAtencion = new Atencion(
                 reporte,
-                dto.getTecnicoEncargado().trim(),
+                tecnicoLimpio,
                 EstadoAtencion.PENDIENTE,
-                dto.getObservaciones() != null ? dto.getObservaciones().trim() : null,
+                observacionesLimpias,
                 LocalDateTime.now()
         );
 
@@ -163,7 +182,12 @@ public class AtencionServiceImpl implements AtencionService {
         atencion.setEstado(dto.getNuevoEstado());
 
         if (dto.getObservaciones() != null && !dto.getObservaciones().isBlank()) {
-            atencion.setObservaciones(dto.getObservaciones().trim());
+            String obsActualizadas = dto.getObservaciones().trim();
+            if (obsActualizadas.length() > OBSERVACIONES_MAX_LONGITUD) {
+                throw new ReglaNegocioAtencionException(
+                        "Las observaciones no pueden superar los " + OBSERVACIONES_MAX_LONGITUD + " caracteres");
+            }
+            atencion.setObservaciones(obsActualizadas);
         }
         if (dto.getNuevoEstado() == EstadoAtencion.EN_ATENCION && atencion.getFechaInicioAtencion() == null) {
             atencion.setFechaInicioAtencion(LocalDateTime.now());

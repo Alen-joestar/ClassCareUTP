@@ -26,6 +26,11 @@ import java.util.Optional;
 @Service
 public class UsuarioAuthService implements UserDetailsService {
 
+    private static final int USERNAME_MAX_LONGITUD = 60;
+    private static final int NOMBRE_MAX_LONGITUD = 120;
+    private static final int CORREO_MAX_LONGITUD = 120;
+    private static final int ESPECIALIDAD_MAX_LONGITUD = 100;
+
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final String passwordTecnico;
@@ -164,6 +169,12 @@ public class UsuarioAuthService implements UserDetailsService {
         if (username.length() < 3) {
             throw new ReglaNegocioException("El nombre de usuario debe tener al menos 3 caracteres.");
         }
+        if (username.length() > USERNAME_MAX_LONGITUD) {
+            throw new ReglaNegocioException("El nombre de usuario no puede superar " + USERNAME_MAX_LONGITUD + " caracteres.");
+        }
+        if (username.chars().anyMatch(Character::isWhitespace)) {
+            throw new ReglaNegocioException("El nombre de usuario no puede contener espacios.");
+        }
         if (usuarioRepository.existsByUsernameIgnoreCase(username)) {
             throw new ReglaNegocioException("El nombre de usuario '" + username + "' ya está registrado.");
         }
@@ -172,6 +183,9 @@ public class UsuarioAuthService implements UserDetailsService {
             throw new ReglaNegocioException("El nombre completo debe tener al menos 3 caracteres.");
         }
         String nombreCompleto = dto.nombreCompleto().trim();
+        if (nombreCompleto.length() > NOMBRE_MAX_LONGITUD) {
+            throw new ReglaNegocioException("El nombre completo no puede superar " + NOMBRE_MAX_LONGITUD + " caracteres.");
+        }
 
         if (dto.password() == null || dto.password().trim().length() < 4) {
             throw new ReglaNegocioException("La contraseña debe tener al menos 4 caracteres.");
@@ -180,6 +194,16 @@ public class UsuarioAuthService implements UserDetailsService {
         String correo = (dto.correo() != null && !dto.correo().trim().isEmpty())
                 ? dto.correo().trim().toLowerCase()
                 : username + "@utp.edu.pe";
+
+        if (correo.length() > CORREO_MAX_LONGITUD) {
+            throw new ReglaNegocioException("El correo institucional no puede superar " + CORREO_MAX_LONGITUD + " caracteres.");
+        }
+        int arrobaIdx = correo.indexOf('@');
+        if (correo.chars().anyMatch(Character::isWhitespace)
+                || arrobaIdx <= 0
+                || arrobaIdx >= correo.length() - 1) {
+            throw new ReglaNegocioException("Ingresa un correo electrónico institucional válido.");
+        }
 
         if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
             throw new ReglaNegocioException("El correo institucional '" + correo + "' ya está registrado.");
@@ -193,6 +217,9 @@ public class UsuarioAuthService implements UserDetailsService {
                     case TECNICO -> "Soporte Técnico de Campus";
                     case ALUMNO -> "Comunidad Académica UTP";
                 };
+        if (especialidad.length() > ESPECIALIDAD_MAX_LONGITUD) {
+            throw new ReglaNegocioException("La especialidad no puede superar " + ESPECIALIDAD_MAX_LONGITUD + " caracteres.");
+        }
 
         Usuario nuevo = new Usuario(
                 username,

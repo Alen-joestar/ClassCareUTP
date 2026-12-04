@@ -416,6 +416,10 @@ export class AtencionListComponent {
       this.errorResolucion.set('El diagnóstico técnico es obligatorio y debe tener al menos 10 caracteres.');
       return;
     }
+    if (obs.length > 500) {
+      this.errorResolucion.set('El diagnóstico técnico no puede superar los 500 caracteres.');
+      return;
+    }
 
     if (!this.resolucionConfirmacion()) {
       this.errorResolucion.set('Debes marcar la casilla certificando la operatividad del aula.');
@@ -505,6 +509,15 @@ export class AtencionListComponent {
     const tecnico = this.nuevoTecnico().trim();
     if (!tecnico) {
       this.errorNueva.set('Debes asignar un técnico responsable para el caso.');
+      return;
+    }
+    if (tecnico.length > 100) {
+      this.errorNueva.set('El nombre del técnico no puede superar los 100 caracteres.');
+      return;
+    }
+    const obsNueva = this.nuevasObservaciones().trim();
+    if (obsNueva.length > 1000) {
+      this.errorNueva.set('Las observaciones no pueden superar los 1000 caracteres.');
       return;
     }
 

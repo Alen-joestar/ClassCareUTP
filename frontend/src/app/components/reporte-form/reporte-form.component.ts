@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -16,17 +16,24 @@ import { AuthService } from '../../services/auth.service';
 import { ReporteService } from '../../services/reporte.service';
 
 /**
- * Validador Nivel 1: Exige formato real de código de aula universitaria:
- * Prefijo de Pabellón (A, B, C, D, E) o LAB seguido de guion, piso (1-9) y número de 2 dígitos (ej. A-101, LAB-302).
+ * Validador Nivel 1: Acepta automáticamente cualquier aula registrada en el catálogo de Aulas
+ * o un código de ambiente limpio de 2 a 30 caracteres (letras, números, guiones o espacios).
  */
-function codigoAulaCampusValidator(): ValidatorFn {
-  const regex = /^(?:[A-Ea-e]|LAB|lab)-[1-9]\d{2}$/;
+function codigoAulaCampusValidator(obtenerAulas: () => AulaDisponible[]): ValidatorFn {
+  const regexFlexible = /^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9][A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s-]{1,29}$/;
   return (control: AbstractControl): ValidationErrors | null => {
     const raw = (control.value ?? '').trim();
     if (!raw) {
       return null;
     }
-    return regex.test(raw) ? null : { formatoAulaCampus: true };
+    const normalizado = raw.toUpperCase();
+    const existeEnCatalogo = obtenerAulas().some(
+      aula => aula.codigo.trim().toUpperCase() === normalizado
+    );
+    if (existeEnCatalogo) {
+      return null;
+    }
+    return regexFlexible.test(raw) ? null : { formatoAulaCampus: true };
   };
 }
 
@@ -109,8 +116,8 @@ export class ReporteFormComponent {
         '',
         [
           Validators.required,
-          Validators.maxLength(12),
-          codigoAulaCampusValidator()
+          Validators.maxLength(30),
+          codigoAulaCampusValidator(() => this.aulasSugeridas())
         ]
       ],
       aulaUbicacion: [
@@ -135,6 +142,18 @@ export class ReporteFormComponent {
 
   constructor() {
     this.reporteService.cargarAulasSugeridas();
+
+    // Sincronizar ubicación y validez del código cuando llegue el catálogo actualizado de /api/aulas
+    effect(() => {
+      this.aulasSugeridas();
+      const codigoActual = this.f.aulaId.value;
+      if (codigoActual && codigoActual.trim()) {
+        this.f.aulaUbicacion.setValue(this.deducirUbicacionDesdeCodigo(codigoActual), {
+          emitEvent: false
+        });
+        this.f.aulaId.updateValueAndValidity({ emitEvent: false });
+      }
+    });
 
     // Nivel 2: Autocompletado automático de Pabellón y Piso según el código del aula
     this.f.aulaId.valueChanges.subscribe(valor => {
@@ -240,7 +259,9 @@ export class ReporteFormComponent {
 
     const match = limpio.match(/^([A-E]|LAB)-([1-9])\d{2}$/);
     if (!match) {
-      return 'Ingresa un código válido (ej. A-101, LAB-302)';
+      return limpio.length >= 2
+        ? 'Campus UTP • Ambiente registrado'
+        : 'Se asigna automáticamente según el código de aula';
     }
     const prefijo = match[1];
     const piso = match[2];

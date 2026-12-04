@@ -28,6 +28,9 @@ import java.util.Optional;
 @Service
 public class ReporteServiceImpl implements ReporteService {
 
+    private static final int DESCRIPCION_MAX_LONGITUD = 1000;
+    private static final int EVIDENCIA_MAX_LONGITUD = 1_500_000;
+
     private final ReporteRepository reporteRepository;
     private final AulaRepository aulaRepository;
     private final NotificacionService notificacionService;
@@ -58,6 +61,13 @@ public class ReporteServiceImpl implements ReporteService {
         if (dto.getDescripcion() == null || dto.getDescripcion().isBlank()) {
             throw new ReglaNegocioException("La descripción del problema es obligatoria");
         }
+        String descripcionLimpia = dto.getDescripcion().trim();
+        if (descripcionLimpia.length() > DESCRIPCION_MAX_LONGITUD) {
+            throw new ReglaNegocioException(
+                    "La descripción del reporte no puede superar los " + DESCRIPCION_MAX_LONGITUD + " caracteres"
+            );
+        }
+        validarEvidenciaImagen(dto.getEvidenciaImagen());
         if (dto.getTipoProblema() == null) {
             throw new ReglaNegocioException("El tipo de problema es obligatorio");
         }
@@ -96,7 +106,7 @@ public class ReporteServiceImpl implements ReporteService {
         Reporte nuevoReporte = new Reporte(
                 aula,
                 dto.getTipoProblema(),
-                dto.getDescripcion().trim(),
+                descripcionLimpia,
                 dto.getPrioridad(),
                 EstadoReporte.PENDIENTE,
                 LocalDateTime.now()
@@ -188,7 +198,13 @@ public class ReporteServiceImpl implements ReporteService {
         }
 
         if (dto.getDescripcion() != null && !dto.getDescripcion().isBlank()) {
-            reporteExistente.setDescripcion(dto.getDescripcion().trim());
+            String descripcionActualizada = dto.getDescripcion().trim();
+            if (descripcionActualizada.length() > DESCRIPCION_MAX_LONGITUD) {
+                throw new ReglaNegocioException(
+                        "La descripción del reporte no puede superar los " + DESCRIPCION_MAX_LONGITUD + " caracteres"
+                );
+            }
+            reporteExistente.setDescripcion(descripcionActualizada);
         }
         if (dto.getTipoProblema() != null) {
             if (reporteExistente.getAula() != null
@@ -211,6 +227,7 @@ public class ReporteServiceImpl implements ReporteService {
             reporteExistente.setEstado(dto.getEstado());
         }
         if (dto.getEvidenciaImagen() != null) {
+            validarEvidenciaImagen(dto.getEvidenciaImagen());
             reporteExistente.setEvidenciaImagen(
                     dto.getEvidenciaImagen().isBlank() ? null : dto.getEvidenciaImagen().trim()
             );
@@ -280,6 +297,23 @@ public class ReporteServiceImpl implements ReporteService {
                 aulaAsociada.setEstado("Disponible");
                 aulaRepository.save(aulaAsociada);
             }
+        }
+    }
+
+    private void validarEvidenciaImagen(String evidenciaImagen) {
+        if (evidenciaImagen == null || evidenciaImagen.isBlank()) {
+            return;
+        }
+        String limpia = evidenciaImagen.trim();
+        if (!limpia.startsWith("data:image/")) {
+            throw new ReglaNegocioException(
+                    "La evidencia fotográfica debe tener un formato de imagen válido (data:image/...)"
+            );
+        }
+        if (limpia.length() > EVIDENCIA_MAX_LONGITUD) {
+            throw new ReglaNegocioException(
+                    "La evidencia fotográfica supera el tamaño máximo permitido"
+            );
         }
     }
 }

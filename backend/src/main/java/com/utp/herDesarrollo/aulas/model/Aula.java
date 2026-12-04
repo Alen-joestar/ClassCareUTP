@@ -11,16 +11,16 @@ public class Aula {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 30)
     private String codigo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 120)
     private String ubicacion;
 
     @Column(nullable = false)
     private int capacidad;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 30)
     private String estado;
 
     public Aula() {
