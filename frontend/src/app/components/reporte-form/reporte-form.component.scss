@@ -909,3 +909,41 @@
     }
   }
 }
+
+// Responsive Móvil — Formulario de Reporte (< 640px)
+@media (max-width: 640px) {
+  .form-nav-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .form-card {
+    padding: 1.1rem 0.95rem;
+  }
+
+  .form-title {
+    font-size: 1.25rem;
+  }
+
+  .two-cols-inputs,
+  .category-selector-grid,
+  .prio-selector-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-attached-card {
+    flex-wrap: wrap;
+  }
+
+  .form-actions-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+
+    button,
+    a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

@@ -993,3 +993,29 @@
     margin: 0 0 0.5rem;
   }
 }
+
+// Responsive Móvil — Detalle de Reporte (< 640px)
+@media (max-width: 640px) {
+  .detail-nav-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .detail-hero-card,
+  .detail-panel-card {
+    padding: 1.1rem 0.95rem;
+  }
+
+  .detail-actions-row,
+  .followup-note-form {
+    flex-direction: column;
+    align-items: stretch;
+
+    button,
+    a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

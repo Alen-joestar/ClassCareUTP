@@ -820,3 +820,57 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// ==========================================================================
+// Responsive Móvil — Portal de Acceso (< 900px y < 640px)
+// ==========================================================================
+@media (max-width: 900px) {
+  .auth-credential-card {
+    order: -1;
+  }
+
+  .auth-brand-panel {
+    padding: 1.25rem 1.15rem;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .m3-auth-page {
+    padding: 0.15rem 0 1.5rem;
+  }
+
+  .auth-corporate-shell {
+    gap: 1rem;
+  }
+
+  .auth-form-body {
+    padding: 1.2rem 1rem;
+    gap: 0.9rem;
+  }
+
+  .auth-tab-btn {
+    padding: 0.85rem 0.65rem;
+    gap: 0.45rem;
+
+    .tab-label-stack strong {
+      font-size: 0.82rem;
+    }
+
+    .tab-label-stack span {
+      display: none;
+    }
+  }
+
+  .brand-pillars-list {
+    display: none;
+  }
+
+  .brand-headline {
+    font-size: 1.32rem;
+  }
+
+  .form-section-intro h3 {
+    font-size: 0.98rem;
+  }
+}

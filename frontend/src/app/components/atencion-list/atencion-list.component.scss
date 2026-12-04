@@ -1943,3 +1943,32 @@
     display: none !important;
   }
 }
+
+// Responsive Móvil — Órdenes de Atención (< 640px)
+@media (max-width: 640px) {
+  .hero-banner {
+    padding: 1.15rem 1rem;
+    gap: 1rem;
+  }
+
+  .hero-title {
+    font-size: 1.38rem;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.55rem;
+  }
+
+  .kpi-tile {
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .m3-modal-card {
+    width: calc(100vw - 1.25rem);
+    max-height: 92vh;
+  }
+}
