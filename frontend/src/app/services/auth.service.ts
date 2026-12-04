@@ -486,17 +486,7 @@ export class AuthService {
         localStorage.removeItem(STORAGE_KEY);
       }
     }
-    const inicial: SesionUsuario = {
-      token: this.generarTokenRespaldo('tecnico', ['ROLE_TECNICO']),
-      username: 'tecnico',
-      nombreCompleto: 'Soporte Técnico UTP',
-      correo: 'tecnico@utp.edu.pe',
-      especialidad: 'Soporte Integral de Campus',
-      roles: ['ROLE_TECNICO'],
-      origen: 'DEMO_JWT'
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(inicial));
-    return inicial;
+    return null;
   }
 
   private generarTokenRespaldo(username: string, roles: string[]): string {

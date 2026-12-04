@@ -153,6 +153,13 @@
               <mat-icon>arrow_forward</mat-icon>
               <span>{{ cargandoLogin() ? 'Verificando credenciales...' : 'Iniciar Sesión' }}</span>
             </button>
+
+            @if (!authService.autenticado()) {
+              <a routerLink="/reportes" class="btn-auth-guest">
+                <mat-icon>visibility</mat-icon>
+                <span>Continuar como invitado</span>
+              </a>
+            }
           </div>
 
           <div class="auth-switch-prompt">

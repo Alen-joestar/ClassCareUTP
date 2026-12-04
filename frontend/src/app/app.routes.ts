@@ -8,7 +8,7 @@ import { ReporteFormComponent } from './components/reporte-form/reporte-form.com
 import { ReporteListComponent } from './components/reporte-list/reporte-list.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'reportes', pathMatch: 'full' },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'reportes', component: ReporteListComponent },
   { path: 'reportes/nuevo', component: ReporteFormComponent },
