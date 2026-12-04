@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ClassCare Campus">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B3556"/>
+      <stop offset="100%" stop-color="#0D1B2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M32 15L10 26.5L32 38L50 28.6V42H54V26.5L32 15Z" fill="#38BDF8"/>
+  <path d="M18 33.8V43.5C18 47.4 24.3 50.5 32 50.5C39.7 50.5 46 47.4 46 43.5V33.8L32 41.2L18 33.8Z" fill="#E0F2FE"/>
+</svg>
