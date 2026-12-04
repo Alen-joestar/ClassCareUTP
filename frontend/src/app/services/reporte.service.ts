@@ -473,7 +473,7 @@ export class ReporteService {
     );
   }
 
-    private normalizarReporte(
+  private normalizarReporte(
     item: Reporte,
     ubicacionRespaldo?: string,
     autorRespaldo?: string,
@@ -491,19 +491,6 @@ export class ReporteService {
         item.evidenciaImagen !== undefined ? item.evidenciaImagen : (imagenRespaldo ?? null)
     };
   }
-
-  private deducirUbicacionDesdeCodigo(codigoRaw: string): string {
-    const limpio = codigoRaw.trim().toUpperCase();
-    const match = limpio.match(/^([A-E]|LAB)-([1-9])\d{2}$/);
-    if (!match) {
-      return 'Pabellón Central • Campus UTP';
-    }
-    const prefijo = match[1];
-    const piso = match[2];
-    const pabellon = prefijo === 'LAB' ? 'Pabellón C • Laboratorios' : `Pabellón ${prefijo}`;
-    return `${pabellon} • Piso ${piso}`;
-  }
-}
 
   private deducirUbicacionDesdeCodigo(codigoRaw: string): string {
     const limpio = codigoRaw.trim().toUpperCase();
