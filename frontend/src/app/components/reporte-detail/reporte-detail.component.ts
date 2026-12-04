@@ -198,7 +198,18 @@ export class ReporteDetailComponent {
       this.confirmandoEliminacion.set(false);
 
       if (numericId !== null && !Number.isNaN(numericId)) {
-        this.reporteService.sincronizarPorId(numericId).subscribe();
+        this.reporteService.sincronizarPorId(numericId).subscribe({
+          error: (err: HttpErrorResponse) => {
+            const mensaje =
+              err?.error?.message ||
+              `No se pudo sincronizar el reporte #${numericId}${err.status ? ` (HTTP ${err.status})` : ''}.`;
+            this.snackBar.open(mensaje, 'Cerrar', {
+              duration: 4500,
+              horizontalPosition: 'end',
+              verticalPosition: 'bottom'
+            });
+          }
+        });
       }
     });
   }
@@ -368,7 +379,7 @@ export class ReporteDetailComponent {
           return;
         }
         this.snackBar.open(
-          serverMsg || 'Error de autorización JWT (401/403) al intentar actualizar el reporte en el servidor.',
+          serverMsg || `Error HTTP ${err.status || 'de conexión'} al intentar actualizar el reporte en el servidor.`,
           'Cerrar',
           { duration: 4500, horizontalPosition: 'end', verticalPosition: 'bottom' }
         );

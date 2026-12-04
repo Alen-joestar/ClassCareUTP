@@ -69,6 +69,15 @@
     </div>
   </header>
 
+  @if (atencionService.error(); as error) {
+    <div class="feedback-banner feedback-banner--warning" role="alert">
+      <div class="feedback-content">
+        <mat-icon>warning_amber</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+  }
+
   <!-- Bandeja de Entrada / Triaje de Reportes del Campus (Rediseñada con Tickets de Despacho M3) -->
   @if (reportesPendientes().length > 0) {
     <section class="triage-panel" aria-label="Reportes del campus pendientes de asignación técnica">

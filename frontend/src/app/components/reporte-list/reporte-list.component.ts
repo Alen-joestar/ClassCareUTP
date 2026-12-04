@@ -80,6 +80,7 @@ export class ReporteListComponent {
   readonly reportes = this.reporteService.reportes;
   readonly cargando = this.reporteService.cargando;
   readonly backendConectado = this.reporteService.backendConectado;
+  readonly errorCarga = this.reporteService.errorCarga;
 
   // Lista filtrada y ordenada reactiva calculada automáticamente
   readonly filteredReportes = computed(() => {

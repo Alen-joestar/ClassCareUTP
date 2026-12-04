@@ -111,6 +111,7 @@ export class ReporteService {
   readonly aulasSugeridas = this.aulasSugeridasState.asReadonly();
   readonly cargando = this.cargandoState.asReadonly();
   readonly backendConectado = this.backendConectadoState.asReadonly();
+  readonly errorCarga = signal<string | null>(null);
 
   constructor() {
     this.cargarReportes();
@@ -123,6 +124,7 @@ export class ReporteService {
    */
   cargarReportes(aulaId?: string, prioridad?: Prioridad): void {
     this.cargandoState.set(true);
+    this.errorCarga.set(null);
 
     let params = new HttpParams();
     if (aulaId && aulaId.trim()) {
@@ -136,11 +138,15 @@ export class ReporteService {
       .get<Reporte[]>(this.apiUrl, { params })
       .pipe(
         map(lista => lista.map(item => this.normalizarReporte(item))),
-        catchError(() => {
-          this.backendConectadoState.set(false);
+        catchError((error: HttpErrorResponse) => {
           this.cargandoState.set(false);
-          // Solo si el backend está apagado y la lista está vacía, activamos los 6 reportes de respaldo
-          if (this.reportesState().length === 0) {
+          if (this.backendNoDisponible(error)) {
+            this.activarModoLocal(error);
+          } else {
+            this.backendConectadoState.set(true);
+            this.errorCarga.set(`No se pudieron sincronizar los reportes (HTTP ${error.status}). Los datos visibles pueden estar desactualizados.`);
+          }
+          if (this.backendNoDisponible(error) && this.reportesState().length === 0) {
             this.reportesState.set(REPORTES_INICIALES);
           }
           return of(null);
@@ -150,6 +156,7 @@ export class ReporteService {
         this.cargandoState.set(false);
         if (listaRemota !== null) {
           this.backendConectadoState.set(true);
+          this.errorCarga.set(null);
           this.reportesState.set(listaRemota);
         }
       });
@@ -202,6 +209,7 @@ export class ReporteService {
       map(item => this.normalizarReporte(item)),
       tap(remoto => {
         this.backendConectadoState.set(true);
+        this.errorCarga.set(null);
         this.reportesState.update(lista => {
           const existe = lista.some(r => r.id === remoto.id);
           return existe
@@ -209,7 +217,17 @@ export class ReporteService {
             : [remoto, ...lista];
         });
       }),
-      catchError(() => of(this.obtenerPorId(id)))
+      catchError((error: HttpErrorResponse) => {
+        if (this.backendNoDisponible(error)) {
+          this.activarModoLocal(error);
+          return of(this.obtenerPorId(id));
+        }
+        if (error.status === 404) {
+          this.reportesState.update(lista => lista.filter(reporte => reporte.id !== id));
+        }
+        this.errorCarga.set(`No se pudo sincronizar el reporte #${id}${error.status ? ` (HTTP ${error.status})` : ''}.`);
+        return throwError(() => error);
+      })
     );
   }
 
@@ -263,16 +281,16 @@ export class ReporteService {
       map(creado => this.normalizarReporte(creado, ubicacionCalculada, autorSesion, payload.evidenciaImagen)),
       tap(creadoRemoto => {
         this.backendConectadoState.set(true);
+        this.errorCarga.set(null);
         this.reportesState.update(lista => [creadoRemoto, ...lista]);
         this.cargarAulasSugeridas();
       }),
       catchError((error: HttpErrorResponse) => {
-        // Si el backend respondió con error de negocio o recurso no encontrado (400 / 404), no mentir al usuario
-        if (error.status === 400 || error.status === 404 || error.status === 409) {
+        if (!this.backendNoDisponible(error)) {
           return throwError(() => error);
         }
 
-        // Respaldo solo cuando el servidor Spring Boot está apagado
+        this.activarModoLocal(error);
         const listaActual = this.reportesState();
         const nextId = listaActual.length > 0 ? Math.max(...listaActual.map(r => r.id)) + 1 : 1;
         const nuevoReporteLocal: Reporte = {
@@ -315,6 +333,7 @@ export class ReporteService {
         map(respuesta => this.normalizarReporte(respuesta, actual.aulaUbicacion)),
         tap(actualizado => {
           this.backendConectadoState.set(true);
+          this.errorCarga.set(null);
           this.reportesState.update(lista =>
             lista.map(r => (r.id === id ? actualizado : r))
           );
@@ -330,12 +349,11 @@ export class ReporteService {
           return this.authService.asegurarTokenReal().pipe(switchMap(() => ejecutarPut()));
         }
 
-        // Propagar errores reales del servidor (401, 403, 404, 400)
-        if (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 400) {
+        if (!this.backendNoDisponible(error)) {
           return throwError(() => error);
         }
 
-        // Si el servidor backend está apagado (status 0 / 502 / 504), actualizamos el estado reactivo local
+        this.activarModoLocal(error);
         const actualizadoLocal: Reporte = { ...actual, estado: nuevoEstado };
         this.reportesState.update(lista =>
           lista.map(r => (r.id === id ? actualizadoLocal : r))
@@ -381,6 +399,7 @@ export class ReporteService {
         ),
         tap(actualizado => {
           this.backendConectadoState.set(true);
+          this.errorCarga.set(null);
           this.reportesState.update(lista =>
             lista.map(r => (r.id === id ? actualizado : r))
           );
@@ -393,9 +412,10 @@ export class ReporteService {
         if (error.status === 401 && this.authService.sesion()?.origen === 'DEMO_JWT') {
           return this.authService.asegurarTokenReal().pipe(switchMap(() => ejecutarPut()));
         }
-        if (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 400) {
+        if (!this.backendNoDisponible(error)) {
           return throwError(() => error);
         }
+        this.activarModoLocal(error);
         const actualizadoLocal: Reporte = {
           ...actual,
           tipoProblema: cambios.tipoProblema,
@@ -420,6 +440,7 @@ export class ReporteService {
       this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
         tap(() => {
           this.backendConectadoState.set(true);
+          this.errorCarga.set(null);
           this.reportesState.update(lista => lista.filter(r => r.id !== id));
           this.cargarAulasSugeridas();
         })
@@ -430,17 +451,29 @@ export class ReporteService {
         if (error.status === 401 && this.authService.sesion()?.origen === 'DEMO_JWT') {
           return this.authService.asegurarTokenReal().pipe(switchMap(() => ejecutarDelete()));
         }
-        if (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 400) {
+        if (!this.backendNoDisponible(error)) {
           return throwError(() => error);
         }
-        // Respaldo cuando el backend está apagado
+        this.activarModoLocal(error);
         this.reportesState.update(lista => lista.filter(r => r.id !== id));
         return of(undefined);
       })
     );
   }
 
-  private normalizarReporte(
+  private backendNoDisponible(error: HttpErrorResponse): boolean {
+    return error.status === 0 || error.status === 502 || error.status === 504;
+  }
+
+  private activarModoLocal(error: HttpErrorResponse): void {
+    this.backendConectadoState.set(false);
+    this.errorCarga.set(
+      `No hay conexión con el servidor (HTTP ${error.status || 'sin respuesta'}). ` +
+      'Los cambios quedan solo en este navegador y no generan notificaciones.'
+    );
+  }
+
+    private normalizarReporte(
     item: Reporte,
     ubicacionRespaldo?: string,
     autorRespaldo?: string,
@@ -458,6 +491,19 @@ export class ReporteService {
         item.evidenciaImagen !== undefined ? item.evidenciaImagen : (imagenRespaldo ?? null)
     };
   }
+
+  private deducirUbicacionDesdeCodigo(codigoRaw: string): string {
+    const limpio = codigoRaw.trim().toUpperCase();
+    const match = limpio.match(/^([A-E]|LAB)-([1-9])\d{2}$/);
+    if (!match) {
+      return 'Pabellón Central • Campus UTP';
+    }
+    const prefijo = match[1];
+    const piso = match[2];
+    const pabellon = prefijo === 'LAB' ? 'Pabellón C • Laboratorios' : `Pabellón ${prefijo}`;
+    return `${pabellon} • Piso ${piso}`;
+  }
+}
 
   private deducirUbicacionDesdeCodigo(codigoRaw: string): string {
     const limpio = codigoRaw.trim().toUpperCase();

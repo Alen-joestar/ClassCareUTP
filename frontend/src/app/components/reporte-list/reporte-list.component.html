@@ -60,6 +60,7 @@
     </div>
   </header>
 
+
   <!-- Mejora 3: Barra Analítica de Distribución por Categoría y Tasa de Resolución (%) — Exclusiva para Técnicos y Administradores -->
   @if (authService.puedeActualizarReportes()) {
     <section class="analytics-strip" aria-label="Indicadores analíticos por categoría y tasa de resolución">
@@ -98,7 +99,13 @@
     </section>
   }
 
-  <!-- Barra de Filtros Tonal M3 Simplificada -->
+  <!-- Mensaje de error de sincronización -->
+  @if (errorCarga(); as error) {
+    <div class="sync-error-banner" role="alert">{{ error }}</div>
+  }
+
+  <!-- Barra de Filtros Tonal M3 -->
+
   <div class="filter-bar">
     <div class="m3-input-box">
       <mat-icon class="filter-icon">search</mat-icon>

@@ -156,4 +156,36 @@ describe('Semana 15 - Verificación E2E Frontend (ReporteService + AuthService +
 
     expect(reporteService.obtenerPorId(1)?.estado).toBe('EN_ATENCION');
   });
+
+  it('no debe simular un cambio local cuando el servidor rechaza la transición del reporte', () => {
+    let errorRecibido: unknown;
+
+    reporteService.actualizarEstado(1, 'EN_ATENCION').subscribe({
+      error: error => errorRecibido = error
+    });
+
+    const putReq = httpMock.expectOne('/api/reportes/1');
+    putReq.flush(
+      { message: 'Transición no permitida' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+
+    expect(errorRecibido).toBeTruthy();
+    expect(reporteService.obtenerPorId(1)?.estado).toBe('PENDIENTE');
+    expect(reporteService.backendConectado()).toBe(true);
+  });
+
+  it('debe permitir el cambio local solo si el backend no responde y advertir que no habrá notificaciones', () => {
+    let actualizado: Reporte | undefined;
+
+    reporteService.actualizarEstado(1, 'EN_ATENCION').subscribe(reporte => actualizado = reporte);
+
+    const putReq = httpMock.expectOne('/api/reportes/1');
+    putReq.error(new ProgressEvent('error'));
+
+    expect(actualizado?.estado).toBe('EN_ATENCION');
+    expect(reporteService.obtenerPorId(1)?.estado).toBe('EN_ATENCION');
+    expect(reporteService.backendConectado()).toBe(false);
+    expect(reporteService.errorCarga()).toContain('no generan notificaciones');
+  });
 });
