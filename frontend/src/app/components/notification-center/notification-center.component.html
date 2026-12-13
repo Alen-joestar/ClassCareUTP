@@ -46,7 +46,7 @@
                   <time>{{ notificacion.fechaRegistro | date:'dd MMM yyyy, HH:mm' }}</time>
                 </span>
                 @if (!notificacion.leida) {
-                  <i class="notification-unread-dot" aria-label="Sin leer"></i>
+                  <span class="notification-unread-dot" role="img" aria-label="Sin leer"></span>
                 }
               </button>
             }
@@ -65,7 +65,7 @@
         }
       } @else {
         <header class="notification-header">
-          <button type="button" class="notification-back" (click)="panel.set('notificaciones')">
+          <button type="button" class="notification-back" aria-label="Volver a notificaciones" (click)="panel.set('notificaciones')">
             <mat-icon>arrow_back</mat-icon>
           </button>
           <div>

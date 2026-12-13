@@ -1,18 +1,15 @@
-import { Component, DOCUMENT, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, DOCUMENT, HostListener, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { PerfilDemo } from './models/auth.model';
 import { AuthService } from './services/auth.service';
 import { NotificationCenterComponent } from './components/notification-center/notification-center.component';
 
 @Component({
   selector: 'app-root',
   imports: [
-    FormsModule,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -34,13 +31,15 @@ export class App {
   protected readonly isDarkMode = signal(false);
   protected readonly mostrarPanelJwt = this.authService.panelVisible;
 
-  protected readonly loginUsername = signal('tecnico');
-  protected readonly loginPassword = signal('tecnico123');
-  protected readonly errorLogin = signal<string | null>(null);
-
   constructor() {
     const savedMode = typeof localStorage !== 'undefined' ? localStorage.getItem('classcare-theme') : null;
-    if (savedMode === 'dark') {
+    const prefersDark =
+      !savedMode &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    if (savedMode === 'dark' || prefersDark) {
       this.isDarkMode.set(true);
       this.document.body.setAttribute('data-mode', 'dark');
     } else {
@@ -49,7 +48,6 @@ export class App {
   }
 
   togglePanelJwt(): void {
-    this.errorLogin.set(null);
     this.authService.togglePanel();
   }
 
@@ -57,42 +55,11 @@ export class App {
     this.authService.cerrarPanel();
   }
 
-  iniciarSesionManual(): void {
-    const username = this.loginUsername().trim();
-    const password = this.loginPassword().trim();
-    if (!username || !password) {
-      this.errorLogin.set('Ingresa usuario y contraseña.');
-      return;
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.mostrarPanelJwt()) {
+      this.cerrarPanelJwt();
     }
-
-    this.errorLogin.set(null);
-    this.authService.login({ username, password }).subscribe({
-      next: sesion => {
-        this.authService.cerrarPanel();
-        this.snackBar.open(
-          `Autenticado en /api/auth/login como ${sesion.username} (${sesion.roles.join(', ')})`,
-          'Cerrar',
-          { duration: 3500, horizontalPosition: 'end', verticalPosition: 'bottom' }
-        );
-      },
-      error: () => {
-        this.errorLogin.set('Credenciales inválidas (401). Prueba: tecnico/tecnico123 o admin/admin123.');
-      }
-    });
-  }
-
-  seleccionarPerfilRapido(perfil: PerfilDemo): void {
-    this.errorLogin.set(null);
-    this.authService.loginRapido(perfil).subscribe(sesion => {
-      this.loginUsername.set(sesion.username);
-      this.loginPassword.set(`${sesion.username}123`);
-      this.authService.cerrarPanel();
-      this.snackBar.open(
-        `Sesión iniciada como ${sesion.nombreCompleto || sesion.username}`,
-        'Cerrar',
-        { duration: 3000, horizontalPosition: 'end', verticalPosition: 'bottom' }
-      );
-    });
   }
 
   cerrarSesionJwt(): void {

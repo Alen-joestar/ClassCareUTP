@@ -3,62 +3,79 @@
   <!-- Bloque Hero Marino Institucional con KPIs Interactivos -->
   <header class="hero-banner">
     <div class="hero-copy">
-      <h2 class="hero-title">Reportes de Inspección de Aulas</h2>
+      <h1 class="hero-title">Reportes de Inspección de Aulas</h1>
       <p class="hero-subtitle">
         Supervisión operativa en tiempo real de averías y mantenimiento en aulas y laboratorios del campus.
       </p>
     </div>
 
-    <div class="kpi-strip">
+    <div class="kpi-strip" role="toolbar" aria-label="Filtros rápidos por estado de reporte">
       <button
         type="button"
         class="kpi-tile"
         [class.active-kpi]="selectedEstado() === '' && !ocultarResueltos()"
+        [attr.aria-pressed]="selectedEstado() === '' && !ocultarResueltos()"
         (click)="filterByEstado('')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalIncidencias()) }}</span>
           <span class="kpi-lbl">Total Reportes</span>
         </div>
-        <span class="kpi-dot" style="background: #94A3B8"></span>
+        <span class="kpi-dot" style="background: #94A3B8" aria-hidden="true"></span>
       </button>
 
       <button
         type="button"
         class="kpi-tile"
         [class.active-kpi]="selectedEstado() === 'PENDIENTE'"
+        [attr.aria-pressed]="selectedEstado() === 'PENDIENTE'"
         (click)="filterByEstado('PENDIENTE')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalPendientes()) }}</span>
           <span class="kpi-lbl">Pendientes</span>
         </div>
-        <span class="kpi-dot" style="background: var(--st-pendiente-main)"></span>
+        <span class="kpi-dot" style="background: var(--st-pendiente-main)" aria-hidden="true"></span>
       </button>
 
       <button
         type="button"
         class="kpi-tile"
         [class.active-kpi]="selectedEstado() === 'EN_ATENCION'"
+        [attr.aria-pressed]="selectedEstado() === 'EN_ATENCION'"
         (click)="filterByEstado('EN_ATENCION')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalEnAtencion()) }}</span>
           <span class="kpi-lbl">En Atención</span>
         </div>
-        <span class="kpi-dot" style="background: var(--st-atencion-main)"></span>
+        <span class="kpi-dot" style="background: var(--st-atencion-main)" aria-hidden="true"></span>
       </button>
 
       <button
         type="button"
         class="kpi-tile"
         [class.active-kpi]="selectedEstado() === 'RESUELTO'"
+        [attr.aria-pressed]="selectedEstado() === 'RESUELTO'"
         (click)="filterByEstado('RESUELTO')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalResueltos()) }}</span>
           <span class="kpi-lbl">Liberadas</span>
         </div>
-        <span class="kpi-dot" style="background: var(--st-resuelto-main)"></span>
+        <span class="kpi-dot" style="background: var(--st-resuelto-main)" aria-hidden="true"></span>
       </button>
     </div>
   </header>
+
+  @if (!cargando() && !backendConectado()) {
+    <div class="offline-sync-banner" role="alert">
+      <div class="offline-sync-copy">
+        <mat-icon>cloud_off</mat-icon>
+        <span>Sin conexión con el servidor central. Mostrando datos de respaldo locales.</span>
+      </div>
+      <button type="button" class="offline-retry-btn" (click)="reintentarCarga()">
+        <mat-icon>refresh</mat-icon>
+        <span>Reintentar</span>
+      </button>
+    </div>
+  }
 
   <!-- Mejora 3: Barra Analítica de Distribución por Categoría y Tasa de Resolución (%) — Exclusiva para Técnicos y Administradores -->
   @if (authService.puedeActualizarReportes()) {
@@ -117,6 +134,8 @@
         type="button"
         class="m3-btn-filter"
         [class.has-active]="totalFiltrosActivos() > 0 || mostrarMenuFiltros()"
+        [attr.aria-expanded]="mostrarMenuFiltros()"
+        aria-haspopup="dialog"
         (click)="toggleMenuFiltros()"
         aria-label="Abrir opciones de filtrado y ordenamiento">
         <mat-icon>tune</mat-icon>
@@ -253,6 +272,7 @@
           type="button"
           class="view-mode-btn"
           [class.active]="vistaEfectiva() === 'cards'"
+          [attr.aria-pressed]="vistaEfectiva() === 'cards'"
           (click)="cambiarModoVista('cards')"
           title="Vista de tarjetas tipo expediente">
           <mat-icon>grid_view</mat-icon>
@@ -262,6 +282,7 @@
           type="button"
           class="view-mode-btn"
           [class.active]="vistaEfectiva() === 'table'"
+          [attr.aria-pressed]="vistaEfectiva() === 'table'"
           (click)="cambiarModoVista('table')"
           title="Vista de tabla ejecutiva compacta">
           <mat-icon>table_rows</mat-icon>
@@ -507,6 +528,12 @@
               }
             </tbody>
           </table>
+        </div>
+      } @else if (cargando()) {
+        <div class="empty-state-box" role="status">
+          <mat-icon class="empty-icon">sync</mat-icon>
+          <h3 class="empty-title">Sincronizando reportes del campus...</h3>
+          <p class="empty-desc">Consultando incidencias registradas en el servidor central.</p>
         </div>
       } @else {
         <div class="empty-state-box">

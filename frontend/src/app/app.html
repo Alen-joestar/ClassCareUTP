@@ -1,3 +1,5 @@
+<a href="#contenido-principal" class="skip-to-content">Saltar al contenido principal</a>
+
 <!-- Material Design 3 Top App Bar — Marino Institucional -->
 <mat-toolbar class="m3-appbar" role="banner">
   <div class="m3-appbar__inner">
@@ -6,7 +8,7 @@
         <mat-icon>school</mat-icon>
       </div>
       <div class="campus-brand__titles">
-        <h1 class="campus-brand__name">ClassCare Campus</h1>
+        <span class="campus-brand__name">ClassCare Campus</span>
         <p class="campus-brand__desc">Gestión de Infraestructura y Mantenimiento &bull; UTP</p>
       </div>
     </a>
@@ -43,6 +45,8 @@
             class="m3-jwt-pill"
             [class.m3-jwt-pill--authorized]="authService.puedeActualizarReportes()"
             [class.m3-jwt-pill--readonly]="!authService.puedeActualizarReportes()"
+            [attr.aria-expanded]="mostrarPanelJwt()"
+            aria-haspopup="dialog"
             (click)="togglePanelJwt()"
             title="Ver perfil institucional">
             <span class="nav-avatar-circle">{{ authService.inicialesUsuario() }}</span>
@@ -118,7 +122,7 @@
 </mat-toolbar>
 
 <!-- Contenedor Principal M3 -->
-<main class="m3-main-container">
+<main id="contenido-principal" class="m3-main-container" tabindex="-1">
   <router-outlet />
 </main>
 

@@ -3,7 +3,7 @@
   <!-- Bloque Hero Marino Institucional con KPIs Interactivos (Unificado con Reportes) -->
   <header class="hero-banner">
     <div class="hero-copy">
-      <h2 class="hero-title">Bandeja de Atenciones Técnicas</h2>
+      <h1 class="hero-title">Bandeja de Atenciones Técnicas</h1>
       <p class="hero-subtitle">
         Gestión técnica de incidencias en campus, asignaciones por especialista y cumplimiento de SLA. Haz clic en cualquier indicador para filtrar por estado.
       </p>
@@ -70,7 +70,7 @@
   </header>
 
   <!-- Bandeja de Entrada / Triaje de Reportes del Campus (Rediseñada con Tickets de Despacho M3) -->
-  @if (reportesPendientes().length > 0) {
+  @if (puedeGestionar() && reportesPendientes().length > 0) {
     <section class="triage-panel" aria-label="Reportes del campus pendientes de asignación técnica">
       <div class="triage-header">
         <div class="triage-title-group">
@@ -152,6 +152,8 @@
         type="button"
         class="m3-btn-filter"
         [class.has-active]="selectedTecnico() !== ''"
+        [attr.aria-expanded]="mostrarMenuTecnico()"
+        aria-haspopup="dialog"
         (click)="toggleMenuTecnico()">
         <mat-icon>engineering</mat-icon>
         <span>{{ selectedTecnico() ? 'Técnico: ' + selectedTecnico() : 'Técnico' }}</span>

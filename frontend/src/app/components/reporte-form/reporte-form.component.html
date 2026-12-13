@@ -27,7 +27,7 @@
       <article class="form-card">
         <header class="form-card-header">
           <div>
-            <h2 class="form-title">{{ modoEdicion() ? 'Editar Diagnóstico y Prioridad' : 'Registrar Incidencia de Aula' }}</h2>
+            <h1 class="form-title">{{ modoEdicion() ? 'Editar Diagnóstico y Prioridad' : 'Registrar Incidencia de Aula' }}</h1>
             <p class="form-subtitle">
               {{ modoEdicion() ? 'Actualiza la categoría, el nivel de prioridad o el diagnóstico técnico del reporte seleccionado.' : 'El sistema verifica automáticamente el formato de aula, su ubicación física y evita reportes duplicados activos.' }}
             </p>
@@ -39,7 +39,7 @@
           <!-- Selección rápida de aula + Input de Código y Ubicación Autocompletada -->
           <div class="field-group">
             <div class="label-row">
-              <label for="aulaIdInput" class="field-label">1. Identificación del Aula o Laboratorio *</label>
+              <span class="field-label">1. Identificación del Aula o Laboratorio *</span>
               <span class="quick-pick-caption">Aulas frecuentes del campus:</span>
             </div>
 
@@ -118,8 +118,10 @@
               @for (cat of categorias; track cat.valor) {
                 <button
                   type="button"
+                  role="radio"
                   class="cat-option-btn"
                   [class.active]="f.tipoProblema.value === cat.valor"
+                  [attr.aria-checked]="f.tipoProblema.value === cat.valor"
                   (click)="seleccionarCategoria(cat.valor)">
                   <mat-icon>{{ cat.icono }}</mat-icon>
                   <span>{{ cat.label }}</span>
@@ -154,9 +156,11 @@
               @for (p of prioridades; track p.valor) {
                 <button
                   type="button"
+                  role="radio"
                   class="prio-option-card"
                   [attr.data-prio]="p.valor"
                   [class.active]="f.prioridad.value === p.valor"
+                  [attr.aria-checked]="f.prioridad.value === p.valor"
                   (click)="seleccionarPrioridad(p.valor)">
                   <strong class="prio-title">{{ p.label }}</strong>
                   <span class="prio-impact">{{ p.impacto }}</span>

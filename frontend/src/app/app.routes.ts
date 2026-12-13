@@ -9,13 +9,13 @@ import { ReporteListComponent } from './components/reporte-list/reporte-list.com
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
-  { path: 'reportes', component: ReporteListComponent },
-  { path: 'reportes/nuevo', component: ReporteFormComponent },
-  { path: 'reportes/:id/editar', component: ReporteFormComponent },
-  { path: 'reportes/:id', component: ReporteDetailComponent },
-  { path: 'atenciones', component: AtencionListComponent },
-  { path: 'aulas/seguimiento', component: SeguimientoAulasComponent },
-  { path: 'aulas', component: AulaComponent },
+  { path: 'login', component: LoginComponent, title: 'Acceso Institucional | ClassCare Campus' },
+  { path: 'reportes', component: ReporteListComponent, title: 'Reportes de Aulas | ClassCare Campus' },
+  { path: 'reportes/nuevo', component: ReporteFormComponent, title: 'Nuevo Reporte | ClassCare Campus' },
+  { path: 'reportes/:id/editar', component: ReporteFormComponent, title: 'Editar Reporte | ClassCare Campus' },
+  { path: 'reportes/:id', component: ReporteDetailComponent, title: 'Detalle de Reporte | ClassCare Campus' },
+  { path: 'atenciones', component: AtencionListComponent, title: 'Atenciones Técnicas | ClassCare Campus' },
+  { path: 'aulas/seguimiento', component: SeguimientoAulasComponent, title: 'Seguimiento de Aulas | ClassCare Campus' },
+  { path: 'aulas', component: AulaComponent, title: 'Catálogo de Aulas | ClassCare Campus' },
   { path: '**', redirectTo: 'reportes' }
 ];

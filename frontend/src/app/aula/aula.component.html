@@ -2,7 +2,7 @@
 
   <header class="hero-banner">
     <div class="hero-copy">
-      <h2 id="aula-title" class="hero-title">Catálogo de Aulas y Laboratorios</h2>
+      <h1 id="aula-title" class="hero-title">Catálogo de Aulas y Laboratorios</h1>
       <p class="hero-subtitle">
         Supervisión de infraestructura académica, aforo y disponibilidad operativa en tiempo real. Haz clic en cualquier indicador para filtrar por estado.
       </p>
@@ -18,6 +18,7 @@
         type="button"
         class="kpi-tile"
         [class.active-kpi]="estadoSeleccionado() === ''"
+        [attr.aria-pressed]="estadoSeleccionado() === ''"
         (click)="cambiarEstado('')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(totalAulas()) }}</span>
@@ -30,6 +31,7 @@
         type="button"
         class="kpi-tile"
         [class.active-kpi]="estadoSeleccionado() === 'Disponible'"
+        [attr.aria-pressed]="estadoSeleccionado() === 'Disponible'"
         (click)="cambiarEstado('Disponible')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(aulasDisponibles()) }}</span>
@@ -42,6 +44,7 @@
         type="button"
         class="kpi-tile"
         [class.active-kpi]="estadoSeleccionado() === 'Ocupada'"
+        [attr.aria-pressed]="estadoSeleccionado() === 'Ocupada'"
         (click)="cambiarEstado('Ocupada')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(aulasOcupadas()) }}</span>
@@ -54,6 +57,7 @@
         type="button"
         class="kpi-tile"
         [class.active-kpi]="estadoSeleccionado() === 'Mantenimiento'"
+        [attr.aria-pressed]="estadoSeleccionado() === 'Mantenimiento'"
         (click)="cambiarEstado('Mantenimiento')">
         <div class="kpi-data">
           <span class="kpi-num">{{ formatCount(aulasMantenimiento()) }}</span>
@@ -249,9 +253,11 @@
               <div class="status-selector-grid" role="radiogroup" aria-label="Estado operativo del aula">
                 <button
                   type="button"
+                  role="radio"
                   class="status-option-card"
                   data-estado="disponible"
                   [class.active]="claveEstado(datosFormulario.estado) === 'disponible'"
+                  [attr.aria-checked]="claveEstado(datosFormulario.estado) === 'disponible'"
                   (click)="datosFormulario.estado = 'Disponible'">
                   <div class="status-opt-head">
                     <span class="room-status-dot"></span>
@@ -262,9 +268,11 @@
 
                 <button
                   type="button"
+                  role="radio"
                   class="status-option-card"
                   data-estado="ocupada"
                   [class.active]="claveEstado(datosFormulario.estado) === 'ocupada'"
+                  [attr.aria-checked]="claveEstado(datosFormulario.estado) === 'ocupada'"
                   (click)="datosFormulario.estado = 'Ocupada'">
                   <div class="status-opt-head">
                     <span class="room-status-dot"></span>
@@ -275,9 +283,11 @@
 
                 <button
                   type="button"
+                  role="radio"
                   class="status-option-card"
                   data-estado="mantenimiento"
                   [class.active]="claveEstado(datosFormulario.estado) === 'mantenimiento'"
+                  [attr.aria-checked]="claveEstado(datosFormulario.estado) === 'mantenimiento'"
                   (click)="datosFormulario.estado = 'Mantenimiento'">
                   <div class="status-opt-head">
                     <span class="room-status-dot"></span>

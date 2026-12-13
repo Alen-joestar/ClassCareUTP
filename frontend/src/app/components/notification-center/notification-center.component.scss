@@ -21,8 +21,8 @@
 
 .notification-bell {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 0 11px 4px 11px;
 
   mat-icon {
@@ -87,18 +87,18 @@
 
   span {
     color: var(--text-muted);
-    font-size: 0.67rem;
+    font-size: 0.78rem;
   }
 }
 
 .notification-icon-button {
   gap: 0.3rem;
-  padding: 0.42rem 0.55rem;
+  padding: 0.48rem 0.65rem;
   border-color: var(--card-border);
   border-radius: 0 8px 3px 8px;
   background: var(--card-bg);
   color: var(--text-secondary);
-  font: 600 0.67rem var(--font-body);
+  font: 600 0.78rem var(--font-body);
   white-space: nowrap;
 
   mat-icon {
@@ -109,9 +109,9 @@
 }
 
 .notification-back {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   border-color: var(--card-border);
   border-radius: 0 8px 3px 8px;
   background: var(--card-bg);
@@ -123,7 +123,7 @@
   align-items: center;
   gap: 0.45rem;
   margin: 0.65rem 0.75rem 0.35rem;
-  padding: 0.45rem 0.6rem;
+  padding: 0.5rem 0.65rem;
   border: 1px solid var(--card-border);
   border-radius: 0 8px 3px 8px;
   color: var(--text-muted);
@@ -142,7 +142,7 @@
     outline: 0;
     background: transparent;
     color: var(--text-main);
-    font: 0.68rem var(--font-body);
+    font: 0.85rem var(--font-body);
   }
 
   &:focus-within {
@@ -198,14 +198,14 @@
   gap: 0.18rem;
 
   strong {
-    font-size: 0.73rem;
+    font-size: 0.84rem;
   }
 
   span,
   time {
     color: var(--text-muted);
-    font-size: 0.66rem;
-    line-height: 1.4;
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 }
 
@@ -232,33 +232,33 @@
 
   strong {
     color: var(--text-main);
-    font-size: 0.75rem;
+    font-size: 0.86rem;
   }
 
   span {
-    font-size: 0.67rem;
+    font-size: 0.78rem;
   }
 }
 
 .notification-error {
   margin: 0;
   padding: 0.65rem 0.9rem;
-  background: rgba(220, 38, 38, 0.08);
-  color: #b91c1c;
-  font-size: 0.69rem;
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--error-text);
+  font-size: 0.8rem;
 }
 
 .notification-footer {
   display: flex;
   justify-content: center;
-  padding: 0.65rem;
+  padding: 0.7rem;
   border-top: 1px solid var(--card-border);
 
   button {
     border: 0;
     background: transparent;
-    color: #0284c7;
-    font: 650 0.68rem var(--font-body);
+    color: var(--accent-primary);
+    font: 600 0.8rem var(--font-body);
     cursor: pointer;
   }
 }
@@ -270,11 +270,11 @@
 
   span {
     color: var(--text-muted);
-    font-size: 0.64rem;
+    font-size: 0.78rem;
   }
 
   button {
-    padding: 0.45rem 0.6rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 0 8px 3px 8px;
     background: #0284c7;
     color: #fff;
@@ -290,7 +290,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.55rem;
-  padding: 0.65rem 0.9rem;
+  padding: 0.7rem 0.9rem;
   border-bottom: 1px solid var(--card-border);
   cursor: pointer;
 
@@ -301,18 +301,18 @@
 
   span {
     display: grid;
-    gap: 0.12rem;
+    gap: 0.14rem;
     min-width: 0;
   }
 
   strong {
-    font-size: 0.7rem;
+    font-size: 0.82rem;
   }
 
   small {
     overflow: hidden;
     color: var(--text-muted);
-    font-size: 0.63rem;
+    font-size: 0.76rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -323,5 +323,9 @@
     position: fixed;
     top: 72px;
     right: 12px;
+  }
+
+  .subscription-search input {
+    font-size: 16px;
   }
 }

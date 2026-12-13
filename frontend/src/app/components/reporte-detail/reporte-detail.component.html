@@ -162,9 +162,9 @@
             <span class="room-plaque">{{ item.aulaId }}</span>
             <div>
               <span class="room-location">{{ item.aulaUbicacion || 'PABELLÓN CENTRAL • CAMPUS UTP' }}</span>
-              <h2 class="detail-title">
+              <h1 class="detail-title">
                 Incidencia de tipo {{ getCategoriaLabel(item.tipoProblema) }}
-              </h2>
+              </h1>
             </div>
           </div>
 
@@ -180,6 +180,8 @@
             class="step-box"
             [class.active]="item.estado === 'PENDIENTE'"
             [class.step-done]="getPasoEstado(item.estado) > 1"
+            [attr.aria-current]="item.estado === 'PENDIENTE' ? 'step' : null"
+            [disabled]="!authService.puedeActualizarReportes() || item.estado !== 'PENDIENTE'"
             (click)="cambiarEstado('PENDIENTE')">
             <mat-icon>{{ getPasoEstado(item.estado) > 1 ? 'check_circle' : 'assignment_late' }}</mat-icon>
             <div class="step-copy">
@@ -193,11 +195,13 @@
             class="step-box"
             [class.active]="item.estado === 'EN_ATENCION'"
             [class.step-done]="getPasoEstado(item.estado) > 2"
+            [attr.aria-current]="item.estado === 'EN_ATENCION' ? 'step' : null"
+            [disabled]="!authService.puedeActualizarReportes() || item.estado !== 'PENDIENTE'"
             (click)="cambiarEstado('EN_ATENCION')">
             <mat-icon>{{ getPasoEstado(item.estado) > 2 ? 'check_circle' : 'handyman' }}</mat-icon>
             <div class="step-copy">
               <strong>2. En Intervención Técnica</strong>
-              <span>{{ item.estado === 'PENDIENTE' ? 'Haz clic para iniciar atención' : (item.estado === 'EN_ATENCION' ? 'Soporte técnico en el aula' : 'Etapa completada') }}</span>
+              <span>{{ item.estado === 'PENDIENTE' ? (authService.puedeActualizarReportes() ? 'Haz clic para iniciar atención' : 'Pendiente de asignación') : (item.estado === 'EN_ATENCION' ? 'Soporte técnico en el aula' : 'Etapa completada') }}</span>
             </div>
           </button>
 
@@ -205,11 +209,13 @@
             type="button"
             class="step-box"
             [class.active]="item.estado === 'RESUELTO'"
+            [attr.aria-current]="item.estado === 'RESUELTO' ? 'step' : null"
+            [disabled]="!authService.puedeActualizarReportes() || item.estado !== 'EN_ATENCION'"
             (click)="cambiarEstado('RESUELTO')">
             <mat-icon>verified</mat-icon>
             <div class="step-copy">
               <strong>3. Aula Operativa y Liberada</strong>
-              <span>{{ item.estado === 'EN_ATENCION' ? 'Haz clic para finalizar y liberar' : (item.estado === 'RESUELTO' ? 'Incidencia subsanada (Cerrado)' : 'Requiere pasar por Etapa 2') }}</span>
+              <span>{{ item.estado === 'EN_ATENCION' ? (authService.puedeActualizarReportes() ? 'Haz clic para finalizar y liberar' : 'En intervención técnica') : (item.estado === 'RESUELTO' ? 'Incidencia subsanada (Cerrado)' : 'Requiere pasar por Etapa 2') }}</span>
             </div>
           </button>
         </div>
@@ -423,11 +429,20 @@
 
     <!-- Modal / Lightbox para Ampliar Evidencia Fotográfica -->
     @if (visorImagenAbierto() && item.evidenciaImagen) {
-      <div class="evidence-lightbox-backdrop" (click)="cerrarVisorImagen()">
+      <div
+        class="evidence-lightbox-backdrop"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="'Evidencia fotográfica del Reporte #' + formatCount(item.id)"
+        (click)="cerrarVisorImagen()">
         <div class="evidence-lightbox-card" (click)="$event.stopPropagation()">
           <header class="lightbox-head">
             <strong>Evidencia Fotográfica &bull; Reporte #{{ formatCount(item.id) }} (Aula {{ item.aulaId }})</strong>
-            <button type="button" class="lightbox-close-btn" (click)="cerrarVisorImagen()">
+            <button
+              type="button"
+              class="lightbox-close-btn"
+              aria-label="Cerrar visor de imagen"
+              (click)="cerrarVisorImagen()">
               <mat-icon>close</mat-icon>
             </button>
           </header>
@@ -437,11 +452,20 @@
         </div>
       </div>
     }
+  } @else if (cargando()) {
+    <!-- Estado de Carga del Reporte -->
+    <div class="not-found-box" role="status" aria-live="polite">
+      <mat-icon class="not-found-icon">sync</mat-icon>
+      <h1 class="not-found-title">Cargando expediente...</h1>
+      <p class="not-found-desc">
+        Consultando los detalles del reporte <strong>#{{ reporteId() }}</strong> en el servidor central.
+      </p>
+    </div>
   } @else {
     <!-- Reporte No Encontrado -->
     <div class="not-found-box" role="alert">
       <mat-icon class="not-found-icon">error_outline</mat-icon>
-      <h2 class="not-found-title">Reporte no encontrado</h2>
+      <h1 class="not-found-title">Reporte no encontrado</h1>
       <p class="not-found-desc">
         No existe ningún reporte asociado al identificador <strong>#{{ reporteId() }}</strong>.
       </p>

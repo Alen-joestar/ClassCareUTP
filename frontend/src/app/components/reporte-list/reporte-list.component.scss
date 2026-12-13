@@ -1280,3 +1280,58 @@
     gap: 0.6rem;
   }
 }
+
+.offline-sync-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0 12px 4px 12px;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  border-left: 4px solid var(--st-pendiente-main);
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.offline-sync-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  mat-icon {
+    color: var(--st-pendiente-main);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.offline-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0 8px 3px 8px;
+  border: 1px solid var(--st-pendiente-main);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: var(--st-pendiente-main);
+    color: #FFFFFF;
+  }
+}

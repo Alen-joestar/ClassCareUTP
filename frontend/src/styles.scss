@@ -44,8 +44,14 @@ html {
   --impact-border: #CFDCEB;
 
   --text-main: #0C192C;
+  --text-primary: #0C192C;
   --text-secondary: #334155;
   --text-muted: #5B6B82;
+
+  --accent-primary: #0284C7;
+  --surface-subtle: #EDF3FA;
+  --error-text: #B91C1C;
+  --focus-ring: #0284C7;
 
   --btn-bg: #10223A;
   --btn-text: #FFFFFF;
@@ -81,8 +87,14 @@ body[data-mode="dark"] {
   --impact-border: #1E304C;
 
   --text-main: #F1F5F9;
+  --text-primary: #F1F5F9;
   --text-secondary: #CBD5E1;
-  --text-muted: #8696AD;
+  --text-muted: #94A3B8;
+
+  --accent-primary: #38BDF8;
+  --surface-subtle: #16263F;
+  --error-text: #FCA5A5;
+  --focus-ring: #38BDF8;
 
   --btn-bg: #38BDF8;
   --btn-text: #062238;
@@ -123,6 +135,56 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+// Accesibilidad WCAG 2.2 AA — Indicador de foco visible en teclado
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 999;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0 10px 4px 10px;
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: top 0.15s ease;
+
+  &:focus {
+    top: 0.75rem;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 // Ajustes globales para MatSnackBar con estética técnica

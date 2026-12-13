@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -31,6 +31,7 @@ export class ReporteDetailComponent {
   private readonly snackBar = inject(MatSnackBar);
 
   readonly reporteId = signal<number | null>(null);
+  readonly cargando = this.reporteService.cargando;
   readonly confirmandoEliminacion = signal<boolean>(false);
   readonly visorImagenAbierto = signal<boolean>(false);
   readonly notaSeguimiento = signal<string>('');
@@ -69,6 +70,13 @@ export class ReporteDetailComponent {
 
   cerrarVisorImagen(): void {
     this.visorImagenAbierto.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.visorImagenAbierto()) {
+      this.cerrarVisorImagen();
+    }
   }
 
   // Mejora 4: Anexar Nota Rápida de Seguimiento / Inspección al Diagnóstico
