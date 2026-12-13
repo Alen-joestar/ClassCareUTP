@@ -28,12 +28,12 @@
   }
 }
 
-// Panel Izquierdo de Marca Institucional
+// Panel Izquierdo de Marca Institucional (30% Secundario)
 .auth-brand-panel {
-  background: linear-gradient(160deg, #0D1B2E 0%, #091322 100%);
+  background: var(--hero-bg);
   color: #F8FAFC;
-  border: 1px solid #223754;
-  border-left: 4px solid #38BDF8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--color-accent);
   border-radius: 22px 4px 22px 4px;
   padding: 1.75rem 1.65rem;
   display: flex;
@@ -521,22 +521,23 @@
   padding: 0.82rem 1.25rem;
   border: none;
   border-radius: 0 14px 4px 14px;
-  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
-  color: #FFFFFF;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font-family: var(--font-display);
   font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
-  transition: transform 0.12s ease, opacity 0.12s ease;
+  box-shadow: 0 6px 16px var(--color-accent-soft);
+  transition: transform 0.12s ease, background-color 0.15s ease;
 
   &--register {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    background: var(--btn-bg);
+    color: var(--btn-text);
   }
 
   &:hover:not(:disabled) {
     transform: translateY(-1px);
+    background: var(--color-accent-hover);
   }
 
   &:disabled {

@@ -103,9 +103,9 @@
     }
 
     &--active {
-      background-color: #1B3556;
+      background-color: var(--color-secondary-elevated);
       color: #FFFFFF;
-      border-left: 3px solid #38BDF8;
+      border-left: 3px solid var(--color-accent);
     }
   }
 }
